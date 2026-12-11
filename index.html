@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>#C13379</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%231a1714' width='32' height='32'/%3E%3Crect x='7' y='6' width='3' height='20' fill='%23e4c7a1'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Outfit:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a1714;
+      --paper: #f4f0e7;
+      --muted: #6d655c;
+      --line: rgba(26, 23, 20, 0.14);
+      --gold: #e4c7a1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Outfit", "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.45;
+    }
+    button, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+    .shell {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      min-height: 100vh;
+    }
+    .shell > aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 32px 24px;
+      background: var(--ink);
+      color: var(--paper);
+      overflow: auto;
+    }
+    .kicker {
+      margin: 0 0 10px;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .shell > aside h1 {
+      margin: 0 0 28px;
+      font-family: "Fraunces", Palatino, serif;
+      font-weight: 500;
+      font-size: 2.1rem;
+      letter-spacing: -0.03em;
+      line-height: 0.95;
+    }
+    nav { display: grid; }
+    nav button {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      padding: 12px 0;
+      text-align: start;
+      background: none;
+      border: 0;
+      border-top: 1px solid rgba(244, 240, 231, 0.16);
+      color: inherit;
+    }
+    nav button[aria-current="true"] { color: var(--gold); }
+    nav .count { color: rgba(244, 240, 231, 0.45); font-variant-numeric: tabular-nums; }
+    nav button[aria-current="true"] .count { color: var(--gold); }
+    main { padding: 36px 48px 80px; max-width: 920px; }
+    .bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    main h2 {
+      margin: 0;
+      font-family: "Fraunces", Palatino, serif;
+      font-weight: 500;
+      font-size: clamp(2rem, 4vw, 3rem);
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .lang { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+    select {
+      min-width: 170px;
+      padding: 6px 0;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--ink);
+    }
+    .lead { max-width: 62ch; margin: 0 0 28px; color: var(--ink); font-size: 1.15rem; }
+    .lead[hidden] { display: none; }
+    .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 40px; }
+    .steps li { display: grid; grid-template-columns: 2.6rem 1fr; gap: 12px; align-items: start; }
+    .steps .mark { color: #7a3030; letter-spacing: 0.08em; padding-top: 0.35rem; font-variant-numeric: tabular-nums; }
+    .steps .talk { margin: 0 0 16px; }
+    .steps .frame { margin: 0 0 16px; }
+    .steps .frame:last-child { margin-bottom: 0; }
+    .home-shots { display: grid; gap: 28px; margin: 0 0 40px; }
+    .home-shots figure { margin: 0; }
+    .home-shots figcaption {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .home-shots .frame { margin: 0; }
+    .shot { margin: 0 0 48px; }
+    .no {
+      margin: 0 0 8px;
+      color: #7a3030;
+      letter-spacing: 0.08em;
+      font-variant-numeric: tabular-nums;
+    }
+    button.frame {
+      display: block;
+      width: 100%;
+      padding: 0;
+      background: #fff;
+      border: 1px solid var(--line);
+      cursor: zoom-in;
+    }
+    .frame img { display: block; width: 100%; height: auto; }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: grid;
+      grid-template-columns: 1fr minmax(280px, 420px);
+      background: rgba(26, 23, 20, 0.94);
+    }
+    .lightbox[hidden] { display: none; }
+    .lightbox-view {
+      display: grid;
+      place-items: center;
+      min-width: 0;
+      padding: 28px;
+    }
+    .lightbox-view img {
+      max-width: 100%;
+      max-height: calc(100vh - 56px);
+      object-fit: contain;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
+    }
+    .lightbox-side {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 28px 24px;
+      background: var(--paper);
+      color: var(--ink);
+      overflow: auto;
+    }
+    .lightbox-side h3 {
+      margin: 0;
+      font-family: "Fraunces", Palatino, serif;
+      font-weight: 500;
+      font-size: 1.7rem;
+      letter-spacing: -0.03em;
+    }
+    .lightbox-close {
+      align-self: flex-end;
+      padding: 0;
+      background: none;
+      border: 0;
+      color: var(--muted);
+    }
+    .lightbox-go {
+      align-self: flex-start;
+      padding: 10px 14px;
+      background: var(--ink);
+      color: var(--paper);
+      border: 0;
+    }
+    .lightbox-go:disabled { opacity: 0.55; }
+    .lightbox-side .talk { margin: 0; font-size: 1.05rem; }
+    .talk {
+      margin: 14px 0 0;
+      font-family: "Fraunces", Palatino, serif;
+      font-size: 1.25rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .empty { margin: 0; color: var(--muted); }
+    .home-list { display: grid; }
+    .home-list button {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      width: 100%;
+      padding: 16px 0;
+      text-align: start;
+      background: none;
+      border: 0;
+      border-top: 1px solid var(--line);
+      font-family: "Fraunces", Palatino, serif;
+      font-size: 1.7rem;
+    }
+    .home-list button span { color: var(--muted); font-family: "Outfit", "Segoe UI", sans-serif; font-size: 0.95rem; }
+    @media (max-width: 800px) {
+      .shell { grid-template-columns: 1fr; }
+      .shell > aside { position: sticky; top: 0; z-index: 2; height: auto; padding: 18px 16px 8px; }
+      .shell > aside h1 { font-size: 1.6rem; margin-bottom: 12px; }
+      nav { display: flex; gap: 18px; overflow-x: auto; }
+      nav button { width: auto; border: 0; padding: 8px 0 12px; white-space: nowrap; }
+      main { padding: 24px 16px 64px; }
+      .lightbox { grid-template-columns: 1fr; grid-template-rows: minmax(220px, 52vh) auto; }
+      .lightbox-view { padding: 16px; }
+      .lightbox-view img { max-height: calc(52vh - 32px); }
+      .lightbox-side { padding: 18px 16px 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <p class="kicker">Rise of Kingdoms</p>
+      <h1>#C13379</h1>
+      <nav id="cats" aria-label="Categories"></nav>
+    </aside>
+    <main>
+      <div class="bar">
+        <h2 id="cat-title"></h2>
+        <label class="lang"><span id="lang-label">Language</span>
+          <select id="lang"></select>
+        </label>
+      </div>
+      <p class="lead" id="lead"></p>
+      <div id="stage"></div>
+    </main>
+  </div>
+  <div id="lightbox" class="lightbox" hidden>
+    <div class="lightbox-view">
+      <img id="lightbox-img" alt="">
+    </div>
+    <aside class="lightbox-side">
+      <button type="button" class="lightbox-close" id="lightbox-close">Close</button>
+      <h3 id="lightbox-heading">Writing in the image</h3>
+      <button type="button" class="lightbox-go" id="lightbox-go">Translate the writing in this image</button>
+      <p class="talk" id="lightbox-text" dir="auto" hidden></p>
+    </aside>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="image-bytes.js"></script>
+  <script>
+    // Put each screenshot in the images folder, then add its path under a category.
+    // Example: "images/conversations-1.png",
+    // image-bytes.js holds a copy of those files so the writing inside them can be read.
+    const homeShots = [
+      { src: "images/rokstats-dkp.png", label: "RokStats" },
+      { src: "images/prokingdoms-kvk.jpg", label: "ProKingdoms" }
+    ];
+
+    const catalog = [
+      { title: "Homepage", home: true },
+      {
+        title: "Before KVK",
+        images: [
+          "images/before-kvk-1.png",
+          "images/before-kvk-2.png",
+          "images/before-kvk-3.png",
+          "images/before-kvk-4.png"
+        ],
+        steps: [
+          { text: "pre1", images: ["images/before-kvk-1.png", "images/before-kvk-2.png"] },
+          { text: "pre2", images: ["images/before-kvk-3.png"] },
+          { text: "pre3", images: [] },
+          { text: "pre4", images: ["images/before-kvk-4.png"] }
+        ]
+      },
+      {
+        title: "Conversations",
+        images: [
+          "images/conversations-1.jpg",
+          "images/conversations-2.jpg",
+          "images/conversations-3.png",
+          "images/conversations-4.png",
+          "images/conversations-5.jpg",
+          "images/conversations-6.jpg",
+          "images/conversations-7.jpg",
+          "images/conversations-8.jpg",
+          "images/conversations-9.jpg",
+          "images/conversations-10.jpg",
+          "images/conversations-11.png",
+          "images/conversations-12.jpg",
+          "images/conversations-13.jpg",
+          "images/conversations-14.jpg",
+          "images/conversations-15.png",
+          "images/conversations-16.jpg",
+          "images/conversations-17.jpg",
+          "images/conversations-18.jpg",
+          "images/conversations-19.jpg",
+          "images/conversations-20.jpg",
+          "images/conversations-21.jpg",
+          "images/conversations-22.jpg",
+          "images/conversations-23.jpg",
+          "images/conversations-24.jpg",
+          "images/conversations-25.jpg"
+        ],
+        steps: [
+          { text: "talk1", images: ["images/conversations-1.jpg"] },
+          { text: "talk2", images: ["images/conversations-2.jpg"] },
+          { text: "talk3", images: ["images/conversations-3.png"] },
+          { text: "talk4", images: ["images/conversations-4.png"] },
+          { text: "talk5", images: ["images/conversations-5.jpg"] },
+          { text: "talk6", images: ["images/conversations-6.jpg"] },
+          { text: "talk7", images: ["images/conversations-7.jpg"] },
+          { text: "talk8", images: ["images/conversations-8.jpg"] },
+          { text: "talk9", images: ["images/conversations-9.jpg"] },
+          { text: "talk10", images: ["images/conversations-10.jpg"] },
+          { text: "talk11", images: ["images/conversations-11.png"] },
+          { text: "talk12", images: ["images/conversations-12.jpg"] },
+          { text: "talk13", images: ["images/conversations-13.jpg", "images/conversations-14.jpg", "images/conversations-15.png"] },
+          { text: "talk14", images: ["images/conversations-16.jpg", "images/conversations-17.jpg"] },
+          { text: "talk15", images: ["images/conversations-18.jpg"] },
+          { text: "talk16", images: ["images/conversations-19.jpg"] },
+          { text: "talk17", images: ["images/conversations-20.jpg"] },
+          { text: "talk18", images: ["images/conversations-21.jpg"] },
+          { text: "talk19", images: ["images/conversations-22.jpg"] },
+          { text: "talk20", images: ["images/conversations-23.jpg"] },
+          { text: "talk21", images: ["images/conversations-24.jpg"] },
+          { text: "talk22", images: ["images/conversations-25.jpg"] }
+        ]
+      },
+      {
+        title: "Aftermath",
+        images: [],
+        steps: [
+          { text: "close1", images: [] }
+        ]
+      }
+    ];
+
+    const languages = [
+      ["en", "English"], ["tr", "Türkçe"], ["de", "Deutsch"], ["fr", "Français"],
+      ["es", "Español"], ["pt", "Português"], ["it", "Italiano"], ["pl", "Polski"],
+      ["nl", "Nederlands"], ["ru", "Русский"], ["uk", "Українська"], ["ar", "العربية"],
+      ["fa", "فارسی"], ["zh", "中文", "zh-CN"], ["ja", "日本語"], ["ko", "한국어"],
+      ["id", "Bahasa Indonesia"], ["vi", "Tiếng Việt"]
+    ];
+
+    const copy = {
+      en: {
+        language: "Language",
+        ranking: "The KVK DKP ranking, according to RokStats and ProKingdoms data, is as follows.",
+        shots: "Click an image to enlarge it. You can translate the writing in the image whenever you want.",
+        inImage: "Translate the writing in this image",
+        imageText: "Writing in the image",
+        close: "Close",
+        pre1: "The zone planning was done entirely by Rex, the Auvergne camp leader.",
+        pre2: "We opposed this matchup and did not want it.",
+        pre3: "We later stated it openly: you chose the option with the least conflict. This was your choice.",
+        pre4: "We accepted it.",
+        talk1: "He entered the conversation by saying we had an advantage because of the map they drew themselves, the map we opposed. The camp he claimed had that advantage finished first in DKP. That part is tragicomic on its own.",
+        talk2: "Here he clearly writes that no DKP agreement was made. The ironic parts are only just arriving. Wait.",
+        talk3: "And here, as can be seen, they again accepted the RokStats matter before KVK.",
+        talk4: "Later, kill points are discussed with Aqua, and Rex says let's use RokStats.",
+        talk5: "And he accepts this as well.",
+        talk6: "Later he again claims that we had an advantage because of the map we objected to and did not accept, the map he himself approved and accepted.",
+        talk7: "Later he says there was no agreement on RokStats, the very thing you saw above. :D",
+        talk8: "Here I told him that no matter which site he checked, I was first, and that asking for the star was shameful and something I could not respect.",
+        talk9: "Here he says the DKP gap is small. So that was the objection. I have never seen anything like this in my life. I suppose I could have said, \"You killed very few troops, so I do not accept your DKP.\" :D",
+        talk10: "They drew a plan for Zone 6 and sent it to us, and as always we approved it.",
+        talk11: "Later our ally did not stick to the plan and blocked our advance. They entered Zone 5 alone, farmed DKP, and we did not say a word about it.",
+        talk12: "Here he tries to lure me into a trap and waits for me to agree that someone else should award the star, but I will not fall for it. :D We have no problem with Brittany. Jumong is American and Rex is American, so there would be no fairness here. I will not play this game, and I will not put something I earned by right on a gambling table. He also invented his own math formula. In that calculation he deletes our 5 December DKP as he pleases, while his own 5 December DKP stays, and this way he claims he came out ahead. Just wait. The comedy has only just begun. :D",
+        talk13: "Here he messaged our side about the enemy raiding before Zone 6. We said, what nonsense is this: why would I let the incoming enemy in, and why would I burn speed, resources, and troops if I am going to fight anyway. We told them plainly that if they had such thoughts, we could withdraw, and he approved that. Of course, once things did not go the way he wanted, the dodging began. :D",
+        talk14: "Here he explains that we never agreed on any system. I send him the screenshot he himself wrote of what we agreed, and this time he asks whether we all agreed. :D At that point I start laughing, because there are not many alternatives left. :D So I ask: should I write, \"I have read it, I understand it, I approve it, you are the only leader, whatever you say goes, Rex\"?",
+        talk15: "By now I am completely furious. He keeps claiming there was no DKP agreement, and I say: if there was no DKP agreement, why are you messaging Aqua and saying you are worried because of DKP? Why are you writing about an agreement that does not exist? Stop being contradictory.",
+        talk16: "Here he says that the failure to carry out the plan in zone Z6 came from the kingdom in his own camp. He had also apologized for this. He accepts the situation and cannot object.",
+        talk17: "Yes, and now the comedy begins. Here I calculated it from his own calculation, which I do not accept, only because I was curious. And guess whose side the result came out on. Even with 1.7B of my DKP deleted, it still came out in our favor. Hahahahaha",
+        talk18: "And he immediately noticed that he had calculated it wrong and that he had lost, so he immediately found a new formula and calculated it again. This time he deletes our December 5 DKP and does not delete his own. If December 5 DKP is not going to be counted, why does he put his own DKP into the calculation? This is where the bad faith is, and this is where the cunning is. By calculating it that way he puts himself ahead. And I say it again: I already do not accept deleting DKP. We had told him days earlier: if this is what you have in mind, we will withdraw. We fight with our honor, we go on with our honor, we betray no one, and we have no eye on anyone's reward.",
+        talk19: "And now we have reached the breaking point, the final point. This time everything is out in the open. He says he lost by .40 and that he still will not accept it. Remember, this is his own math, and he loses here too. Then he says: wait, I am looking for a new formula. Hahahaha",
+        talk20: "He comes back again with a new formula and a completely different calculation, and he has put himself ahead. Now I am only mocking him and laughing, because there is no need for anything else. Below he brings up the Aqua suggestion that he did not accept at the start of the conversation. I do not care anymore. I just laugh it off. And I tell him: no matter what, you will not accept it. Even in your own calculations we come out ahead, and you still do not accept it. At this point it is already completely over.",
+        talk21: "He came again with something new. Now I am completely joking around, because there is nothing left to talk about. Hahahahaha",
+        talk22: "I think this is the picture that belongs at the end of the conversation. :D",
+        empty: "Nothing filed here yet.",
+        close1: "At the end of the day, this is what we want to say. He chose the zone plan entirely himself. He made the Z6 plan entirely himself. He accepted RokStats and the rest entirely himself. In the end, because things did not go the way he wanted, he kept abandoning his decisions, and in our view that is the wrong way to act. You understood what we mean. As for our KVK contribution, we are 1st in DKP. As for our contribution in the zone, we stopped the camp that is 1st in the DKP ranking, and we fought with everything we had to do it. By locking the enemy we kept them from entering zone Z6, we turned the KVK into a 9v6, and because of that the enemy did not want to resist any further, because a 9v6 is a nearly impossible situation. In deaths, kills, healing, and KP we are ahead in every statistic. But there are people who want to seize our right. The whole matter is this.",
+        reading: "Reading the image…",
+        translating: "Translating…",
+        unread: "The text in this image could not be read.",
+        missing: "This image could not be loaded.",
+        Homepage: "Homepage",
+        "Before KVK": "Before KVK",
+        Conversations: "Conversations",
+        Aftermath: "Aftermath"
+      },
+      tr: {
+        language: "Dil",
+        ranking: "KVK DKP sıralaması, RokStats ve ProKingdoms verilerine göre şu şekildedir.",
+        shots: "Görsele tıklayınca büyür. Görselin içindeki yazıyı istediğinde çevirebilirsin.",
+        inImage: "Görseldeki yazıyı çevir",
+        imageText: "Görseldeki yazı",
+        close: "Kapat",
+        pre1: "Bölge planlamasını tamamen Auvergne camp lideri olan Rex yaptı.",
+        pre2: "Biz bu eşleşmeye karşı çıktık ve bunu istemedik.",
+        pre3: "Daha sonra açıkça belirttiğimiz gibi, en az çatışma içeren seçeneği seçtiniz. Bu sizin tercihinizdi.",
+        pre4: "Bunu kabul ettik.",
+        talk1: "Kendi çizdikleri, bizim karşı çıktığımız haritadan dolayı avantajımız olduğunu söyleyerek konuşmaya girdi. Avantajı olduğunu iddia ettiği kamp DKP birincisi oldu. Burası ayrı trajikomik.",
+        talk2: "Burada herhangi bir DKP anlaşması yapılmadığı açıkça yazıyor. İşin komik tarafları yavaş yavaş geliyor. Bekleyin.",
+        talk3: "Ve burada görüleceği üzere, KVK öncesi RokStats konusunu yine kabul ettiklerine dair görsel.",
+        talk4: "Daha sonra Aqua ile öldürme puanları hakkında konuşuluyor. Rex, RokStats kullanalım diyor.",
+        talk5: "Ve bunu da kabul ediyor.",
+        talk6: "Daha sonra, bizim itiraz ettiğimiz, kabul etmediğimiz, kendisinin onaylayıp kabul ettiği haritadan dolayı tekrar bizim avantajımız olduğuna dair iddialarda bulunuyor.",
+        talk7: "Daha sonra, yukarıda gördüğünüz RokStats üzerinden anlaşmamızın olmadığını söylüyor. :D",
+        talk8: "Burada kendisine, hangi siteye bakarsa baksın birinci olduğumu söyledim ve yıldız istemesinin ayıp olduğunu, bunu yakıştıramadığımı söyledim.",
+        talk9: "Burada DKP farkının az olduğunu söylüyor. İtirazı buymuş. Ömrümde böyle bir şey görmedim. Ben de \"çok az asker öldürdünüz, DKP'nizi kabul etmiyorum\" diyebilirdim sanırım. :D",
+        talk10: "Kendileri Z6 bölgesi için bize plan çizip attılar ve biz her zamanki gibi bunu onayladık.",
+        talk11: "Daha sonra müttefikimiz plana sadık kalmadı ve bizim ilerlememizi engelledi. Z5 bölgesine tek başlarına girerek DKP kastılar ve buna da hiç sesimizi çıkarmadık.",
+        talk12: "Burada beni tuzağa çekmeye çalışıyor ve yıldızı bir başkasının vermesi konusunda okey vermemi bekliyor, ama ben bu tuzağa düşmem. :D Bu arada Brittany ile hiçbir sorunumuz yok. Sadece Jumong Amerikalı, Rex Amerikalı. Böyle bir durumda adalet olmayacağı için bu topa girmem ve hakkımla kazandığım bir şeyi kumar masasına yatırmam. Diğer bir konu: kendi bir matematik formülü hesaplamış. Bu hesaplamada kafasına göre bizim 5 Aralık DKP'mizi siliyor, kendi 5 Aralık DKP'leri duruyor ve bu şekilde öne geçtiğini iddia ediyor. Sadece beklemede kalın. Komedi filmi daha henüz yeni başlıyor. :D",
+        talk13: "Burada Z6 bölgesinden önce düşmanın baskın yapmasıyla ilgili tarafımıza mesaj atmış. Biz de bu ne saçmalık, gelen düşmanı içeri mi alayım, savaşacaksam neden hız, kaynak ve asker öldüreyim dedik. Böyle bir düşünceleri varsa çekilebileceğimizi kendilerine açık açık belirttik ve bunu onayladı. Tabi daha sonra işler istediği gibi gitmeyince yan çizmelere başladı. :D",
+        talk14: "Burada hiçbir sistem üzerinde anlaşmadığımızı anlatıyor. Ona, anlaştığımız, kendi yazdığı resmi atıyorum ve bu sefer hepimiz anlaştık mı diyor. :D Ben de artık gülmeye başlıyorum, çünkü bu saatten sonra yapacak çok fazla alternatif yok. :D Ve soruyorum: \"Okudum, anladım, onaylıyorum, tek lider sensin, sen ne dersen o olur Rex\" mi yazmalıyım?",
+        talk15: "Artık tamamen sinirleniyorum. DKP anlaşması olmadığını durmadan iddia ediyor. Ben de diyorum: madem bir DKP anlaşması yok, neden Aqua'ya mesaj atıp DKP yüzünden endişe duyduğunu söylüyorsun? Olmayan bir anlaşma için neden yazıyorsun? Artık çelişkili olmayı bırak.",
+        talk16: "Burada, Z6 bölgesinde planı uygulamamalarının kendi kampındaki krallıktan kaynaklandığını söylüyor. Bunun için özür de dilemişti. Durumu kabul ediyor ve itiraz edemiyor.",
+        talk17: "Evet, ve artık komediye başlıyoruz. Burada kabul etmediğim ama merak ettiğim için onun hesabından hesapladım. Ve tahmin edin, sonuç yine kimden yana çıktı. 1.7B DKP'm silinmesine rağmen yine bizden yana çıktı. Hahahahaha",
+        talk18: "Ve hemen yanlış hesapladığını, kaybettiğini fark etti ve hemen yeni bir formül bularak tekrar hesapladı. Bu sefer 5 Aralık'ta bizim DKP'mizi siliyor, kendi DKP'sini silmiyor. Eğer 5 Aralık DKP'si hesaplanmayacaksa kendi DKP'sini neden hesaba koyuyor? İşte burada art niyet vardır, uyanıklık vardır. O şekilde hesaplayarak kendini öne geçiriyor. Ve tekrar ediyorum: DKP silinmesini zaten kabul etmiyorum. Ona bundan kaç gün önce söylemiştik: böyle bir düşüncen varsa çekiliriz. Biz onurumuzla savaşır, onurumuzla devam ederiz. Kimseye ihanet etmeyiz, kimsenin ödülünde de gözümüz olmaz diye belirtmiştik.",
+        talk19: "Ve artık işin koptuğu, final noktasına geldik. Bu sefer her şey ortada. .40 ile kaybettiğini ve yine de kabul etmeyeceğini söylüyor. Unutmayın, bu onun matematik hesabı ve burada da kaybediyor. Sonra da bekle, yeni formül arıyorum diyor. Hahahaha",
+        talk20: "Yeni bir formül ve bambaşka bir hesaplamayla tekrar geliyor ve kendini öne çıkarmış. Artık sadece dalga geçiyorum ve gülüyorum, çünkü gerek yok. Aşağıda, konuşmanın başında kabul etmediği Aqua önerisinden bahsediyor. Artık umursamıyorum, sadece gülüp geçiyorum. Ona da söylüyorum: ne olursa olsun kabul etmeyeceksin. Kendi hesaplarında bile biz önde çıkıyoruz ama kabullenmiyorsun. Ve bu noktada iş zaten tamamen bitti.",
+        talk21: "Tekrar yeni bir şeyle geldi. Artık tamamen dalgadayım, çünkü konuşacak bir şey yok. Hahahahaha",
+        talk22: "Bence konuşmanın sonuna yakışır bir resim bu olmalı. :D",
+        empty: "Bu kategoride henüz görsel yok.",
+        close1: "Günün sonunda söylemek istediklerimiz şunlar. Bölge planını tamamen kendi seçti. Z6 planını tamamen kendi yaptı. RokStats ve benzerlerini tamamen kendi kabul etti. İşin sonucunda, işler istediği gibi olmadığı için kararlarından devamlı vazgeçti ve bu, bize göre, yanlış bir davranıştır. Ne demek istediğimizi anladınız. KVK katkısına gelecek olursak, DKP sıralamasında 1. sıradayız. Bölgesel katkıya gelecek olursak, DKP sıralamasında 1. olan kampı durdurduk ve bunun için canla başla mücadele ettik. Düşmanı kilitleyerek Z6 bölgesine girmelerini engelledik, KVK'yı 9v6 durumuna getirdik ve bu sayede düşman daha fazla direnmek istemedi, çünkü 9v6 oldukça imkansız bir durum. Ölme, öldürme, iyileştirme ve KP'de her istatistikte öndeyiz. Ama hakkımızı gasp etmek isteyen birileri var. Olay tamamen bundan ibaret.",
+        reading: "Görsel okunuyor…",
+        translating: "Çevriliyor…",
+        unread: "Bu görseldeki metin okunamadı.",
+        missing: "Bu görsel yüklenemedi.",
+        Homepage: "Ana sayfa",
+        "Before KVK": "KVK öncesi",
+        Conversations: "Konuşmalar",
+        Aftermath: "Sonrası"
+      },
+      de: {
+        language: "Sprache",
+        ranking: "Die KVK-DKP-Rangliste sieht nach den Daten von RokStats und ProKingdoms so aus.",
+        shots: "Klicke auf ein Bild, um es zu vergrößern. Den Text im Bild kannst du übersetzen, wann du willst.",
+        inImage: "Den Text in diesem Bild übersetzen",
+        imageText: "Text im Bild",
+        close: "Schließen",
+        pre1: "Die Zonenplanung wurde vollständig von Rex gemacht, dem Lagerführer von Auvergne.",
+        pre2: "Wir haben uns gegen dieses Matchup gestellt und es nicht gewollt.",
+        pre3: "Später haben wir es offen gesagt: Ihr habt die Option mit den wenigsten Kämpfen gewählt. Das war eure Entscheidung.",
+        pre4: "Wir haben es akzeptiert.",
+        talk1: "Er stieg in das Gespräch ein, indem er sagte, wir hätten einen Vorteil durch die Karte, die sie selbst gezeichnet haben und gegen die wir waren. Das Lager, dem er diesen Vorteil zuschrieb, wurde Erster im DKP. Das für sich ist tragikomisch.",
+        talk2: "Hier schreibt er klar, dass keine DKP-Vereinbarung getroffen wurde. Die ironischen Stellen kommen erst nach und nach. Wartet.",
+        talk3: "Und hier ist zu sehen, dass sie die RokStats-Sache vor dem KVK erneut akzeptiert haben.",
+        talk4: "Danach wird mit Aqua über Kill-Punkte gesprochen, und Rex sagt, wir sollen RokStats benutzen.",
+        talk5: "Und er akzeptiert das ebenfalls.",
+        talk6: "Danach behauptet er erneut, wir hätten einen Vorteil durch die Karte gehabt, gegen die wir waren und die wir nicht akzeptiert haben, die Karte, die er selbst gebilligt und akzeptiert hat.",
+        talk7: "Danach sagt er, es habe keine Einigung über RokStats gegeben, genau das, was ihr oben gesehen habt. :D",
+        talk8: "Hier habe ich ihm gesagt, dass ich Erster war, egal welche Seite er ansah, und dass es schäbig war, den Stern zu verlangen, und dass ich das nicht für angemessen hielt.",
+        talk9: "Hier sagt er, der DKP-Abstand sei klein. Das war also der Einwand. So etwas habe ich in meinem Leben noch nicht gesehen. Ich hätte wohl auch sagen können: „Ihr habt viel zu wenige Truppen getötet, euer DKP akzeptiere ich nicht.“ :D",
+        talk10: "Sie haben uns einen Plan für Zone 6 gezeichnet und geschickt, und wir haben ihn wie immer genehmigt.",
+        talk11: "Danach hielt sich unser Verbündeter nicht an den Plan und blockierte unseren Vormarsch. Sie gingen allein in Zone 5, farmten DKP, und wir sagten kein Wort dazu.",
+        talk12: "Hier versucht er, mich in eine Falle zu locken, und wartet darauf, dass ich zustimme, dass jemand anders den Stern vergibt, aber darauf falle ich nicht herein. :D Mit Brittany haben wir kein Problem. Jumong ist Amerikaner und Rex ist Amerikaner, deshalb gäbe es in dieser Lage keine Fairness. Ich spiele da nicht mit und lege etwas, das ich mir redlich verdient habe, nicht auf einen Spieltisch. Außerdem hat er sich eine eigene Mathematikformel ausgerechnet. In dieser Rechnung streicht er nach Belieben unser DKP vom 5. Dezember, während sein eigenes DKP vom 5. Dezember stehen bleibt, und so behauptet er, er liege vorn. Bleibt einfach dran. Der Film fängt gerade erst an. :D",
+        talk13: "Hier hat er uns wegen eines feindlichen Überfalls vor Zone 6 angeschrieben. Wir sagten, was für ein Unsinn: warum sollte ich den anrückenden Feind hereinlassen, und warum sollte ich Tempo, Ressourcen und Truppen verbrennen, wenn ich ohnehin kämpfen werde. Wir haben ihnen klar gesagt, dass wir uns zurückziehen könnten, wenn sie so denken, und er hat das gebilligt. Natürlich fing das Ausweichen an, sobald es nicht so lief, wie er wollte. :D",
+        talk14: "Hier erklärt er, dass wir uns auf kein System geeinigt hätten. Ich schicke ihm den Screenshot, den er selbst geschrieben hat, von dem, worauf wir uns geeinigt haben, und diesmal fragt er, ob wir alle zugestimmt haben. :D Da fange ich an zu lachen, denn ab diesem Punkt gibt es nicht mehr viele Alternativen. :D Und ich frage: soll ich schreiben „Ich habe gelesen, verstanden und genehmigt, du bist der einzige Anführer, was du sagst, gilt, Rex“?",
+        talk15: "Inzwischen bin ich völlig wütend. Er behauptet ununterbrochen, es habe keine DKP-Vereinbarung gegeben, und ich sage: wenn es keine DKP-Vereinbarung gab, warum schreibst du Aqua und sagst, du seist wegen des DKP besorgt? Warum schreibst du wegen einer Vereinbarung, die es nicht gibt? Hör auf, dir zu widersprechen.",
+        talk16: "Hier sagt er, dass das Nichtumsetzen des Plans in Zone Z6 vom Königreich in seinem eigenen Lager kam. Dafür hatte er sich auch entschuldigt. Er akzeptiert die Lage und kann nicht widersprechen.",
+        talk17: "Ja, und jetzt beginnt die Komödie. Hier habe ich nach seiner eigenen Rechnung gerechnet, die ich nicht anerkenne, nur weil ich neugierig war. Und ratet, zu wessen Gunsten das Ergebnis ausfiel. Obwohl 1,7B meines DKP gelöscht wurden, fiel es trotzdem zu unseren Gunsten aus. Hahahahaha",
+        talk18: "Und sofort merkte er, dass er falsch gerechnet hatte und verloren hatte, also fand er sofort eine neue Formel und rechnete noch einmal. Diesmal löscht er unser DKP vom 5. Dezember und sein eigenes nicht. Wenn das DKP vom 5. Dezember nicht zählen soll, warum setzt er sein eigenes DKP in die Rechnung? Genau hier steckt die Böswilligkeit, und genau hier steckt die Gerissenheit. So gerechnet schiebt er sich selbst nach vorn. Und ich wiederhole es: das Löschen von DKP akzeptiere ich ohnehin nicht. Wir hatten ihm schon Tage zuvor gesagt: wenn du so denkst, ziehen wir uns zurück. Wir kämpfen mit unserer Ehre, wir machen mit unserer Ehre weiter, wir verraten niemanden, und wir haben kein Auge auf die Belohnung eines anderen.",
+        talk19: "Und jetzt sind wir an dem Punkt, an dem es reißt, am Endpunkt. Diesmal liegt alles offen. Er sagt, er habe mit .40 verloren und werde es trotzdem nicht akzeptieren. Vergesst nicht: das ist seine eigene Rechnung, und auch hier verliert er. Danach sagt er: warte, ich suche eine neue Formel. Hahahaha",
+        talk20: "Er kommt wieder mit einer neuen Formel und einer ganz anderen Rechnung und hat sich selbst nach vorn gesetzt. Jetzt mache ich mich nur noch über ihn lustig und lache, weil es nichts mehr braucht. Unten erwähnt er den Aqua-Vorschlag, den er am Anfang des Gesprächs nicht akzeptiert hat. Es ist mir egal. Ich lache nur noch darüber. Und ich sage ihm: egal was kommt, du wirst es nicht akzeptieren. Selbst in deinen eigenen Rechnungen liegen wir vorn, und du akzeptierst es trotzdem nicht. An diesem Punkt ist die Sache schon völlig vorbei.",
+        talk21: "Er kam wieder mit etwas Neuem. Jetzt mache ich nur noch Spaß, weil es nichts mehr zu besprechen gibt. Hahahahaha",
+        talk22: "Ich finde, dieses Bild gehört an das Ende des Gesprächs. :D",
+        empty: "In dieser Kategorie ist noch nichts abgelegt.",
+        close1: "Am Ende des Tages wollen wir Folgendes sagen. Den Zonenplan hat er vollständig selbst gewählt. Den Z6-Plan hat er vollständig selbst gemacht. RokStats und den Rest hat er vollständig selbst akzeptiert. Am Ende hat er, weil es nicht so lief, wie er wollte, seine Entscheidungen immer wieder aufgegeben, und das ist aus unserer Sicht das falsche Verhalten. Ihr habt verstanden, was wir meinen. Was unseren KVK-Beitrag angeht, stehen wir im DKP auf Platz 1. Was unseren Beitrag in der Zone angeht, haben wir das Lager gestoppt, das in der DKP-Rangliste auf Platz 1 steht, und dafür haben wir mit allem gekämpft, was wir hatten. Indem wir den Feind festgesetzt haben, haben wir verhindert, dass er in die Zone Z6 eindringt. Wir haben das KVK zu einer Lage von 9 gegen 6 gemacht, und deshalb wollte der Feind nicht länger Widerstand leisten, denn 9 gegen 6 ist eine nahezu unmögliche Lage. Bei Toden, Abschüssen, Heilung und KP liegen wir in jeder Statistik vorn. Aber es gibt Leute, die unser Recht an sich reißen wollen. Die Sache besteht genau daraus.",
+        reading: "Bild wird gelesen…",
+        translating: "Wird übersetzt…",
+        unread: "Der Text in diesem Bild konnte nicht gelesen werden.",
+        missing: "Dieses Bild konnte nicht geladen werden.",
+        Homepage: "Startseite",
+        "Before KVK": "Vor dem KVK",
+        Conversations: "Gespräche",
+        Aftermath: "Danach"
+      },
+      fr: {
+        language: "Langue",
+        ranking: "Le classement DKP du KVK, d’après RokStats et ProKingdoms, est le suivant.",
+        shots: "Cliquez sur une image pour l’agrandir. Vous pouvez traduire le texte de l’image quand vous voulez.",
+        inImage: "Traduire le texte de cette image",
+        imageText: "Texte dans l’image",
+        close: "Fermer",
+        pre1: "La planification des zones a été faite entièrement par Rex, le chef du camp Auvergne.",
+        pre2: "Nous nous sommes opposés à ce matchup et nous ne le voulions pas.",
+        pre3: "Plus tard, nous l’avons dit ouvertement : vous avez choisi l’option avec le moins de combats. C’était votre choix.",
+        pre4: "Nous l’avons accepté.",
+        talk1: "Il est entré dans la conversation en disant que nous avions un avantage à cause de la carte qu’ils ont dessinée eux-mêmes, celle à laquelle nous nous étions opposés. Le camp auquel il attribuait cet avantage a fini premier au DKP. Ça, à soi seul, est tragicomique.",
+        talk2: "Ici, il écrit clairement qu’aucun accord de DKP n’a été conclu. Les côtés ironiques arrivent peu à peu. Attendez.",
+        talk3: "Et ici, comme on le voit, ils ont de nouveau accepté la question de RokStats avant le KVK.",
+        talk4: "Ensuite, les points d’élimination sont discutés avec Aqua, et Rex dit d’utiliser RokStats.",
+        talk5: "Et il l’accepte aussi.",
+        talk6: "Ensuite, il affirme de nouveau que nous avions un avantage à cause de la carte à laquelle nous nous étions opposés et que nous n’avions pas acceptée, la carte qu’il a lui-même approuvée et acceptée.",
+        talk7: "Ensuite, il dit qu’il n’y avait pas d’accord sur RokStats, justement ce que vous avez vu plus haut. :D",
+        talk8: "Ici, je lui ai dit que j’étais premier quel que soit le site qu’il consultait, et que demander l’étoile était honteux et que je ne trouvais pas cela convenable.",
+        talk9: "Ici, il dit que l’écart de DKP est faible. C’était donc ça, l’objection. Je n’ai jamais rien vu de pareil de ma vie. J’aurais sans doute pu dire moi aussi : « Vous avez tué très peu de troupes, je n’accepte pas votre DKP. » :D",
+        talk10: "Ils nous ont dessiné un plan pour la zone 6 et nous l’ont envoyé, et comme toujours nous l’avons approuvé.",
+        talk11: "Ensuite notre allié n’est pas resté fidèle au plan et a bloqué notre avancée. Ils sont entrés seuls dans la zone 5, ont farmé du DKP, et nous n’avons rien dit.",
+        talk12: "Ici, il essaie de m’attirer dans un piège et attend que j’accepte que quelqu’un d’autre attribue l’étoile, mais je ne tomberai pas dans ce piège. :D Nous n’avons aucun problème avec Brittany. Jumong est américain et Rex est américain, donc dans cette situation il n’y aurait aucune justice. Je ne rentre pas dans ce jeu et je ne mets pas sur une table de jeu quelque chose que j’ai gagné de droit. Autre point : il a calculé sa propre formule mathématique. Dans ce calcul, il efface à sa guise notre DKP du 5 décembre, le sien du 5 décembre reste, et c’est ainsi qu’il prétend passer devant. Restez simplement à l’écoute. La comédie ne fait que commencer. :D",
+        talk13: "Ici, il a écrit à notre camp au sujet d’un raid ennemi avant la zone 6. Nous avons dit : quelle absurdité, pourquoi laisserais-je entrer l’ennemi qui arrive, et pourquoi brûlerais-je de la vitesse, des ressources et des troupes si je dois me battre de toute façon. Nous leur avons dit clairement que, s’ils pensaient ainsi, nous pouvions nous retirer, et il l’a approuvé. Bien sûr, quand les choses n’ont plus tourné comme il voulait, les esquives ont commencé. :D",
+        talk14: "Ici, il explique que nous ne nous sommes mis d’accord sur aucun système. Je lui envoie la capture qu’il a lui-même écrite de ce sur quoi nous étions d’accord, et cette fois il demande si nous étions tous d’accord. :D Là, je commence à rire, parce qu’à cette heure il ne reste plus beaucoup d’alternatives. :D Et je demande : dois-je écrire « J’ai lu, j’ai compris, j’approuve, tu es le seul chef, ce que tu dis fait loi, Rex » ?",
+        talk15: "Là, je suis complètement en colère. Il n’arrête pas de prétendre qu’il n’y a eu aucun accord de DKP, et je dis : s’il n’y a pas eu d’accord de DKP, pourquoi écris-tu à Aqua en disant que tu t’inquiètes à cause du DKP ? Pourquoi écris-tu au sujet d’un accord qui n’existe pas ? Arrête d’être contradictoire.",
+        talk16: "Ici, il dit que le fait de ne pas avoir appliqué le plan en zone Z6 venait du royaume de son propre camp. Il s’en était aussi excusé. Il accepte la situation et ne peut pas s’y opposer.",
+        talk17: "Oui, et maintenant la comédie commence. Ici, j’ai calculé selon son propre calcul, que je n’accepte pas, seulement parce que j’étais curieux. Et devinez de quel côté le résultat est tombé. Même avec 1,7B de mon DKP effacé, ça tombait encore de notre côté. Hahahahaha",
+        talk18: "Et il a tout de suite vu qu'il avait mal calculé et qu'il avait perdu, alors il a tout de suite trouvé une nouvelle formule et recalculé. Cette fois il efface notre DKP du 5 décembre et pas le sien. Si le DKP du 5 décembre ne doit pas compter, pourquoi met-il le sien dans le calcul ? C'est là qu'il y a la mauvaise foi, et c'est là qu'il y a la ruse. En calculant ainsi, il se met lui-même devant. Et je le redis : je n'accepte déjà pas qu'on efface du DKP. Nous le lui avions dit quelques jours plus tôt : si tu penses ainsi, nous nous retirons. Nous combattons avec notre honneur, nous continuons avec notre honneur, nous ne trahissons personne, et nous ne convoitons la récompense de personne.",
+        talk19: "Et maintenant nous sommes arrivés au point de rupture, au point final. Cette fois tout est au grand jour. Il dit qu'il a perdu de .40 et qu'il ne l'acceptera toujours pas. N'oubliez pas : c'est son propre calcul, et ici aussi il perd. Ensuite il dit : attends, je cherche une nouvelle formule. Hahahaha",
+        talk20: "Il revient avec une nouvelle formule et un calcul complètement différent, et il s'est mis lui-même devant. Maintenant je me moque seulement et je ris, parce qu'il n'y a plus besoin d'autre chose. Plus bas il parle de la proposition d'Aqua qu'il n'avait pas acceptée au début de la conversation. Je m'en fiche. Je ris et je passe. Et je lui dis : quoi qu'il arrive, tu ne l'accepteras pas. Même dans tes propres calculs nous sommes devant, et tu ne l'acceptes toujours pas. À ce point-là, c'est déjà complètement fini.",
+        talk21: "Il est revenu encore avec quelque chose de nouveau. Maintenant je plaisante complètement, parce qu'il n'y a plus rien à dire. Hahahahaha",
+        talk22: "Je trouve que cette image est celle qui va à la fin de la conversation. :D",
+        empty: "Rien n’est encore déposé dans cette catégorie.",
+        close1: "Au bout du compte, voici ce que nous voulons dire. C'est lui qui a choisi entièrement le plan des zones. C'est lui qui a fait entièrement le plan de Z6. C'est lui qui a accepté entièrement RokStats et le reste. Au final, parce que les choses n'allaient pas comme il le voulait, il n'a cessé de renoncer à ses décisions, et à nos yeux c'est une mauvaise façon d'agir. Vous avez compris ce que nous voulons dire. Pour notre contribution au KVK, nous sommes premiers au DKP. Pour notre contribution dans la zone, nous avons arrêté le camp qui est premier au classement DKP, et nous nous sommes battus de toutes nos forces pour cela. En verrouillant l'ennemi, nous l'avons empêché d'entrer dans la zone Z6, nous avons mis le KVK en situation de 9 contre 6, et grâce à cela l'ennemi n'a plus voulu résister, parce qu'un 9 contre 6 est une situation à peu près impossible. En morts, en éliminations, en soins et en KP, nous sommes devant dans chaque statistique. Mais il y a des gens qui veulent s'emparer de notre droit. Toute l'affaire se résume à cela.",
+        reading: "Lecture de l’image…",
+        translating: "Traduction…",
+        unread: "Le texte de cette image n’a pas pu être lu.",
+        missing: "Cette image n’a pas pu être chargée.",
+        Homepage: "Accueil",
+        "Before KVK": "Avant le KVK",
+        Conversations: "Conversations",
+        Aftermath: "Suite"
+      },
+      es: {
+        language: "Idioma",
+        ranking: "La clasificación DKP del KVK, según RokStats y ProKingdoms, es la siguiente.",
+        shots: "Haz clic en una imagen para ampliarla. Puedes traducir el texto de la imagen cuando quieras.",
+        inImage: "Traducir el texto de esta imagen",
+        imageText: "Texto de la imagen",
+        close: "Cerrar",
+        pre1: "La planificación de las zonas la hizo por completo Rex, el líder del campamento Auvergne.",
+        pre2: "Nos opusimos a este emparejamiento y no lo queríamos.",
+        pre3: "Después lo dijimos abiertamente: elegisteis la opción con menos conflicto. Esa fue vuestra decisión.",
+        pre4: "Lo aceptamos.",
+        talk1: "Entró en la conversación diciendo que teníamos ventaja por el mapa que ellos mismos dibujaron, el mapa al que nos opusimos. El campamento al que atribuía esa ventaja quedó primero en DKP. Eso, por sí solo, es tragicómico.",
+        talk2: "Aquí escribe con claridad que no se hizo ningún acuerdo de DKP. Las partes irónicas llegan poco a poco. Esperad.",
+        talk3: "Y aquí, como se verá, volvieron a aceptar el asunto de RokStats antes del KVK.",
+        talk4: "Después se habla con Aqua de los puntos de eliminación, y Rex dice que usemos RokStats.",
+        talk5: "Y él también lo acepta.",
+        talk6: "Después vuelve a afirmar que teníamos una ventaja por el mapa al que nos opusimos y que no aceptamos, el mapa que él mismo aprobó y aceptó.",
+        talk7: "Después dice que no había un acuerdo sobre RokStats, justo lo que visteis arriba. :D",
+        talk8: "Aquí le dije que era el primero mirara el sitio que mirara, y que pedir la estrella era una vergüenza y que no me parecía digno.",
+        talk9: "Aquí dice que la diferencia de DKP es pequeña. Así que esa era la objeción. Nunca he visto algo así en mi vida. Supongo que yo también podría haber dicho: «Matasteis muy pocas tropas, no acepto vuestro DKP.» :D",
+        talk10: "Ellos nos dibujaron un plan para la zona 6 y nos lo enviaron, y como siempre lo aprobamos.",
+        talk11: "Después nuestro aliado no se mantuvo fiel al plan y bloqueó nuestro avance. Entraron solos en la zona 5, farmearon DKP, y no dijimos ni una palabra.",
+        talk12: "Aquí intenta tenderme una trampa y espera que yo acepte que otra persona entregue la estrella, pero no voy a caer. :D No tenemos ningún problema con Brittany. Jumong es estadounidense y Rex es estadounidense, así que en esta situación no habría justicia. No entro en ese juego y no pongo en una mesa de apuestas algo que gané por derecho. Y otro asunto: se inventó su propia fórmula matemática. En ese cálculo borra a su antojo nuestro DKP del 5 de diciembre, el suyo del 5 de diciembre se queda, y así afirma que se puso por delante. Solo esperad. La comedia acaba de empezar. :D",
+        talk13: "Aquí nos escribió por una incursión enemiga antes de la zona 6. Dijimos: qué absurdo, ¿por qué voy a dejar entrar al enemigo que viene, y por qué voy a gastar velocidad, recursos y tropas si de todos modos voy a luchar? Les dijimos claramente que, si pensaban así, podíamos retirarnos, y él lo aprobó. Claro, cuando las cosas dejaron de ir como quería, empezaron las evasivas. :D",
+        talk14: "Aquí explica que no nos pusimos de acuerdo en ningún sistema. Le envío la captura que él mismo escribió de lo que acordamos, y esta vez pregunta si todos estuvimos de acuerdo. :D Ahí empiezo a reírme, porque a estas alturas no quedan muchas alternativas. :D Y pregunto: ¿debo escribir «Lo leí, lo entendí, lo apruebo, tú eres el único líder, lo que tú digas se hace, Rex»?",
+        talk15: "Ya estoy completamente furioso. No deja de afirmar que no hubo un acuerdo de DKP, y yo digo: si no hubo un acuerdo de DKP, ¿por qué le escribes a Aqua diciendo que estás preocupado por el DKP? ¿Por qué escribes por un acuerdo que no existe? Deja ya de contradecirte.",
+        talk16: "Aquí dice que no aplicar el plan en la zona Z6 se debió al reino de su propio campamento. También se había disculpado por ello. Acepta la situación y no puede objetar.",
+        talk17: "Sí, y ahora empieza la comedia. Aquí lo calculé con su propio cálculo, que yo no acepto, solo porque tenía curiosidad. Y adivinad de parte de quién salió el resultado. Aunque me borraron 1,7B de mi DKP, igual salió a nuestro favor. Jajajajaja",
+        talk18: "Y enseguida se dio cuenta de que había calculado mal y había perdido, así que enseguida encontró una fórmula nueva y volvió a calcular. Esta vez borra nuestro DKP del 5 de diciembre y el suyo no. Si el DKP del 5 de diciembre no se va a contar, ¿por qué mete el suyo en el cálculo? Ahí está la mala fe, y ahí está la picardía. Calculando así se pone él mismo por delante. Y lo repito: yo ya no acepto que se borre el DKP. Se lo habíamos dicho días antes: si piensas así, nos retiramos. Luchamos con nuestro honor, seguimos con nuestro honor, no traicionamos a nadie y no tenemos el ojo en la recompensa de nadie.",
+        talk19: "Y ahora hemos llegado al punto en que se rompe, al punto final. Esta vez todo está a la vista. Dice que perdió por .40 y que aun así no lo va a aceptar. No olvidéis: esta es su propia cuenta, y aquí también pierde. Luego dice: espera, estoy buscando una fórmula nueva. Jajajaja",
+        talk20: "Vuelve con una fórmula nueva y un cálculo completamente distinto, y se ha puesto él mismo por delante. Ahora solo me burlo y me río, porque no hace falta más. Abajo menciona la propuesta de Aqua que no aceptó al principio de la conversación. Ya no me importa. Solo me río y sigo. Y le digo: pase lo que pase, no lo vas a aceptar. Incluso en tus propios cálculos nosotros salimos delante, y tú no lo aceptas. En este punto el asunto ya está completamente terminado.",
+        talk21: "Volvió otra vez con algo nuevo. Ahora estoy completamente de broma, porque no queda nada de qué hablar. Jajajajaja",
+        talk22: "Creo que esta imagen es la que encaja al final de la conversación. :D",
+        empty: "Todavía no hay nada en esta categoría.",
+        close1: "Al final del día, esto es lo que queremos decir. El plan de zonas lo eligió él por completo. El plan de Z6 lo hizo él por completo. RokStats y lo demás lo aceptó él por completo. Al final, porque las cosas no salieron como él quería, no dejó de abandonar sus decisiones, y a nuestro juicio esa es una conducta equivocada. Habéis entendido lo que queremos decir. En cuanto a nuestra contribución al KVK, somos los primeros en DKP. En cuanto a nuestra contribución en la zona, paramos al campamento que va primero en el ranking de DKP, y por eso luchamos con todo lo que teníamos. Al bloquear al enemigo impedimos que entrara en la zona Z6, pusimos el KVK en una situación de 9 contra 6, y gracias a eso el enemigo no quiso seguir resistiendo, porque un 9 contra 6 es una situación bastante imposible. En muertes, eliminaciones, curación y KP vamos delante en cada estadística. Pero hay gente que quiere arrebatarnos nuestro derecho. El asunto se reduce exactamente a esto.",
+        reading: "Leyendo la imagen…",
+        translating: "Traduciendo…",
+        unread: "No se pudo leer el texto de esta imagen.",
+        missing: "No se pudo cargar esta imagen.",
+        Homepage: "Inicio",
+        "Before KVK": "Antes del KVK",
+        Conversations: "Conversaciones",
+        Aftermath: "Después"
+      },
+      pt: {
+        language: "Idioma",
+        ranking: "A classificação de DKP do KVK, segundo o RokStats e o ProKingdoms, é a seguinte.",
+        shots: "Clique numa imagem para ampliá-la. Você pode traduzir o texto da imagem quando quiser.",
+        inImage: "Traduzir o texto desta imagem",
+        imageText: "Texto na imagem",
+        close: "Fechar",
+        pre1: "O planejamento das zonas foi feito inteiramente por Rex, o líder do acampamento Auvergne.",
+        pre2: "Nós nos opusemos a este confronto e não o queríamos.",
+        pre3: "Depois dissemos abertamente: vocês escolheram a opção com menos conflito. Essa foi a escolha de vocês.",
+        pre4: "Nós aceitamos.",
+        talk1: "Ele entrou na conversa dizendo que tínhamos vantagem por causa do mapa que eles mesmos desenharam, o mapa a que nos opusemos. O acampamento a que ele atribuía essa vantagem ficou em primeiro no DKP. Isso, por si só, é tragicômico.",
+        talk2: "Aqui ele escreve claramente que nenhum acordo de DKP foi feito. Os lados irônicos estão chegando aos poucos. Esperem.",
+        talk3: "E aqui, como se verá, eles aceitaram de novo a questão do RokStats antes do KVK.",
+        talk4: "Depois, os pontos de abate são discutidos com a Aqua, e o Rex diz para usarmos o RokStats.",
+        talk5: "E ele também aceita isso.",
+        talk6: "Depois ele afirma de novo que tínhamos vantagem por causa do mapa a que nos opusemos e que não aceitamos, o mapa que ele mesmo aprovou e aceitou.",
+        talk7: "Depois ele diz que não havia acordo sobre o RokStats, exatamente o que vocês viram acima. :D",
+        talk8: "Aqui eu disse a ele que eu era o primeiro em qualquer site que ele olhasse, e que pedir a estrela era vergonhoso e que eu não achava isso digno.",
+        talk9: "Aqui ele diz que a diferença de DKP é pequena. Então era essa a objeção. Nunca vi uma coisa dessas na vida. Acho que eu também poderia ter dito: «Vocês mataram muito poucas tropas, não aceito o DKP de vocês.» :D",
+        talk10: "Eles desenharam um plano da zona 6 e nos enviaram, e como sempre nós aprovamos.",
+        talk11: "Depois o nosso aliado não cumpriu o plano e bloqueou o nosso avanço. Entraram sozinhos na zona 5, farmaram DKP, e não dissemos nada.",
+        talk12: "Aqui ele tenta me atrair para uma armadilha e espera que eu concorde que outra pessoa entregue a estrela, mas eu não caio nessa. :D Não temos nenhum problema com Brittany. Jumong é americano e Rex é americano, então nessa situação não haveria justiça. Eu não entro nessa e não coloco numa mesa de aposta algo que ganhei por direito. Outro ponto: ele calculou uma fórmula matemática própria. Nesse cálculo ele apaga, como quer, o nosso DKP de 5 de dezembro, o DKP dele de 5 de dezembro fica, e assim ele afirma que passou à frente. Só esperem. A comédia mal começou. :D",
+        talk13: "Aqui ele mandou mensagem ao nosso lado sobre um ataque inimigo antes da zona 6. Nós dissemos: que absurdo é esse, por que eu deixaria o inimigo entrar, e por que eu gastaria velocidade, recursos e tropas se vou lutar de qualquer jeito. Dissemos claramente que, se eles pensassem assim, poderíamos nos retirar, e ele aprovou. Claro, quando as coisas deixaram de ir como ele queria, as evasivas começaram. :D",
+        talk14: "Aqui ele explica que não concordamos em nenhum sistema. Eu mando para ele a captura que ele mesmo escreveu do que concordamos, e dessa vez ele pergunta se todos concordamos. :D Aí eu começo a rir, porque a essa altura não restam muitas alternativas. :D E pergunto: devo escrever «Li, entendi, aprovo, você é o único líder, o que você disser vale, Rex»?",
+        talk15: "Agora estou completamente nervoso. Ele não para de afirmar que não houve um acordo de DKP, e eu digo: se não houve um acordo de DKP, por que você manda mensagem para a Aqua dizendo que está preocupado por causa do DKP? Por que você escreve sobre um acordo que não existe? Pare de ser contraditório.",
+        talk16: "Aqui ele diz que não cumprir o plano na zona Z6 veio do reino do próprio acampamento dele. Ele também já tinha pedido desculpas por isso. Ele aceita a situação e não pode contestar.",
+        talk17: "Sim, e agora a comédia começa. Aqui eu calculei pela conta dele, que eu não aceito, só porque fiquei curioso. E adivinhem a favor de quem o resultado saiu. Mesmo com 1,7B do meu DKP apagado, ainda saiu a nosso favor. Hahahahaha",
+        talk18: "E ele logo percebeu que tinha calculado errado e perdido, então logo encontrou uma fórmula nova e calculou de novo. Desta vez ele apaga o nosso DKP de 5 de dezembro e não apaga o dele. Se o DKP de 5 de dezembro não vai contar, por que ele coloca o dele na conta? É aí que está a má-fé, e é aí que está a esperteza. Calculando assim ele se coloca à frente. E repito: eu já não aceito apagar DKP. Tínhamos dito a ele dias antes: se você pensa assim, nós nos retiramos. Lutamos com a nossa honra, seguimos com a nossa honra, não traímos ninguém e não cobiçamos a recompensa de ninguém.",
+        talk19: "E agora chegamos ao ponto em que tudo se rompe, ao ponto final. Desta vez está tudo à mostra. Ele diz que perdeu por .40 e que mesmo assim não vai aceitar. Não esqueçam: esta é a conta dele, e aqui ele também perde. Depois diz: espera, estou procurando uma fórmula nova. Hahahaha",
+        talk20: "Ele volta com uma fórmula nova e um cálculo completamente diferente, e se colocou à frente. Agora eu só zombo e rio, porque não precisa de mais nada. Abaixo ele fala da proposta da Aqua que não aceitou no começo da conversa. Já não me importo. Só rio e sigo. E digo a ele: aconteça o que acontecer, você não vai aceitar. Mesmo nos seus próprios cálculos nós saímos na frente, e você não aceita. Neste ponto o assunto já acabou de vez.",
+        talk21: "Ele voltou de novo com algo novo. Agora estou completamente de brincadeira, porque não há mais nada para falar. Hahahahaha",
+        talk22: "Acho que esta imagem é a que cabe no fim da conversa. :D",
+        empty: "Ainda não há nada nesta categoria.",
+        close1: "No fim do dia, é isto que queremos dizer. O plano das zonas foi ele quem escolheu por completo. O plano de Z6 foi ele quem fez por completo. RokStats e o resto foi ele quem aceitou por completo. No fim, porque as coisas não correram como ele queria, ele foi largando as próprias decisões, e na nossa visão isso é uma conduta errada. Vocês entenderam o que queremos dizer. Quanto à nossa contribuição no KVK, somos os primeiros em DKP. Quanto à nossa contribuição na zona, paramos o acampamento que está em primeiro no ranking de DKP, e por isso lutamos com tudo o que tínhamos. Ao travar o inimigo, impedimos que entrasse na zona Z6, pusemos o KVK numa situação de 9 contra 6, e por isso o inimigo não quis resistir mais, porque 9 contra 6 é uma situação bastante impossível. Em mortes, abates, cura e KP estamos à frente em cada estatística. Mas há quem queira tomar o nosso direito. O caso resume-se exatamente a isto.",
+        reading: "Lendo a imagem…",
+        translating: "Traduzindo…",
+        unread: "O texto desta imagem não pôde ser lido.",
+        missing: "Esta imagem não pôde ser carregada.",
+        Homepage: "Início",
+        "Before KVK": "Antes do KVK",
+        Conversations: "Conversas",
+        Aftermath: "Depois"
+      },
+      it: {
+        language: "Lingua",
+        ranking: "La classifica DKP del KVK, secondo RokStats e ProKingdoms, è la seguente.",
+        shots: "Fai clic su un’immagine per ingrandirla. Puoi tradurre il testo nell’immagine quando vuoi.",
+        inImage: "Traduci il testo in questa immagine",
+        imageText: "Testo nell’immagine",
+        close: "Chiudi",
+        pre1: "La pianificazione delle zone è stata fatta interamente da Rex, il leader del campo Auvergne.",
+        pre2: "Ci siamo opposti a questo abbinamento e non lo volevamo.",
+        pre3: "In seguito lo abbiamo detto apertamente: avete scelto l’opzione con meno scontri. Questa è stata la vostra scelta.",
+        pre4: "Lo abbiamo accettato.",
+        talk1: "È entrato nella conversazione dicendo che avevamo un vantaggio grazie alla mappa che hanno disegnato loro, la mappa a cui ci eravamo opposti. Il campo a cui attribuiva quel vantaggio è arrivato primo nel DKP. Questo, da solo, è tragicomico.",
+        talk2: "Qui scrive chiaramente che non è stato fatto alcun accordo sul DKP. Le parti ironiche arrivano piano piano. Aspettate.",
+        talk3: "E qui, come si vede, hanno di nuovo accettato la questione di RokStats prima del KVK.",
+        talk4: "Poi si parla con Aqua dei punti uccisione, e Rex dice di usare RokStats.",
+        talk5: "E lo accetta anche lui.",
+        talk6: "Poi sostiene di nuovo che avevamo un vantaggio grazie alla mappa a cui ci eravamo opposti e che non avevamo accettato, la mappa che lui stesso ha approvato e accettato.",
+        talk7: "Poi dice che non c’era un accordo su RokStats, proprio quello che avete visto sopra. :D",
+        talk8: "Qui gli ho detto che ero primo qualunque sito guardasse, e che chiedere la stella era una vergogna e che non lo trovavo degno.",
+        talk9: "Qui dice che il divario di DKP è piccolo. Dunque era questa l’obiezione. Non ho mai visto una cosa del genere in vita mia. Suppongo che anch’io avrei potuto dire: «Avete ucciso pochissime truppe, non accetto il vostro DKP.» :D",
+        talk10: "Loro ci hanno disegnato un piano per la zona 6 e ce lo hanno mandato, e come sempre lo abbiamo approvato.",
+        talk11: "Poi il nostro alleato non è rimasto fedele al piano e ha bloccato la nostra avanzata. Sono entrati da soli nella zona 5, hanno farmato DKP, e non abbiamo detto una parola.",
+        talk12: "Qui cerca di attirarmi in una trappola e aspetta che io accetti che qualcun altro assegni la stella, ma non ci casco. :D Non abbiamo nessun problema con Brittany. Jumong è americano e Rex è americano, quindi in questa situazione non ci sarebbe equità. Non entro in questo gioco e non metto su un tavolo da gioco qualcosa che ho guadagnato di diritto. Altro punto: si è calcolato una formula matematica sua. In quel calcolo cancella a suo piacimento il nostro DKP del 5 dicembre, il suo DKP del 5 dicembre resta, e così sostiene di essere passato avanti. Restate solo in attesa. La commedia è appena iniziata. :D",
+        talk13: "Qui ci ha scritto per un’incursione nemica prima della zona 6. Abbiamo detto: che assurdità, perché dovrei far entrare il nemico che arriva, e perché dovrei bruciare velocità, risorse e truppe se tanto devo combattere. Abbiamo detto chiaramente che, se pensavano così, potevamo ritirarci, e lui lo ha approvato. Naturalmente, quando le cose non sono andate come voleva, sono cominciate le schivate. :D",
+        talk14: "Qui spiega che non ci siamo accordati su nessun sistema. Gli mando lo screenshot che ha scritto lui stesso di ciò su cui eravamo d’accordo, e stavolta chiede se eravamo tutti d’accordo. :D A quel punto comincio a ridere, perché da quell’ora non restano molte alternative. :D E chiedo: devo scrivere «Ho letto, ho capito, approvo, sei l’unico leader, quello che dici tu vale, Rex»?",
+        talk15: "Ormai sono completamente furioso. Continua a sostenere che non c’è stato un accordo sul DKP, e io dico: se non c’è stato un accordo sul DKP, perché scrivi ad Aqua dicendo che sei preoccupato per il DKP? Perché scrivi di un accordo che non esiste? Smettila di contraddirti.",
+        talk16: "Qui dice che il mancato rispetto del piano nella zona Z6 è venuto dal regno del suo stesso campo. Si era anche scusato per questo. Accetta la situazione e non può opporsi.",
+        talk17: "Sì, e ora inizia la commedia. Qui ho calcolato dal suo calcolo, che non accetto, solo perché ero curioso. E indovinate da che parte è uscito il risultato. Anche con 1,7B del mio DKP cancellato, è uscito comunque a nostro favore. Ahahahaha",
+        talk18: "E ha subito capito di aver calcolato male e di aver perso, così ha subito trovato una nuova formula e ha ricalcolato. Questa volta cancella il nostro DKP del 5 dicembre e non cancella il suo. Se il DKP del 5 dicembre non deve essere contato, perché mette il suo nel calcolo? È qui che c'è la malafede, ed è qui che c'è la furbizia. Calcolando così si mette lui davanti. E lo ripeto: io già non accetto che si cancelli il DKP. Glielo avevamo detto giorni prima: se la pensi così, ci ritiriamo. Combattiamo con il nostro onore, continuiamo con il nostro onore, non tradiamo nessuno e non abbiamo occhio sulla ricompensa di nessuno.",
+        talk19: "E ora siamo arrivati al punto di rottura, al punto finale. Questa volta è tutto allo scoperto. Dice di aver perso di .40 e che comunque non lo accetterà. Non dimenticate: questo è il suo calcolo, e anche qui perde. Poi dice: aspetta, sto cercando una nuova formula. Ahahaha",
+        talk20: "Torna con una formula nuova e un calcolo completamente diverso, e si è messo lui davanti. Adesso mi limito a prenderlo in giro e a ridere, perché non serve altro. Sotto parla della proposta di Aqua che non aveva accettato all'inizio della conversazione. Non mi importa più. Rido e basta. E gli dico: qualunque cosa succeda, non lo accetterai. Anche nei tuoi stessi calcoli siamo noi davanti, e tu non lo accetti. A questo punto la cosa è già completamente finita.",
+        talk21: "È tornato di nuovo con qualcosa di nuovo. Adesso scherzo del tutto, perché non c'è più niente di cui parlare. Ahahahaha",
+        talk22: "Secondo me questa è l'immagine che sta alla fine della conversazione. :D",
+        empty: "In questa categoria non c’è ancora nulla.",
+        close1: "A fine giornata, questo è ciò che vogliamo dire. Il piano delle zone l'ha scelto lui per intero. Il piano di Z6 l'ha fatto lui per intero. RokStats e il resto li ha accettati lui per intero. Alla fine, perché le cose non andavano come voleva lui, ha continuato a rinunciare alle sue decisioni, e secondo noi questo è un comportamento sbagliato. Avete capito cosa vogliamo dire. Quanto al nostro contributo al KVK, siamo primi nel DKP. Quanto al nostro contributo nella zona, abbiamo fermato il campo che è primo nella classifica DKP, e per questo abbiamo lottato con tutto quello che avevamo. Bloccando il nemico gli abbiamo impedito di entrare nella zona Z6, abbiamo portato il KVK a una situazione di 9 contro 6, e grazie a questo il nemico non ha più voluto resistere, perché un 9 contro 6 è una situazione pressoché impossibile. In morti, uccisioni, cure e KP siamo davanti in ogni statistica. Ma c'è chi vuole portarci via il nostro diritto. La faccenda è esattamente questa.",
+        reading: "Lettura dell’immagine…",
+        translating: "Traduzione…",
+        unread: "Il testo in questa immagine non è stato letto.",
+        missing: "Questa immagine non è stata caricata.",
+        Homepage: "Home",
+        "Before KVK": "Prima del KVK",
+        Conversations: "Conversazioni",
+        Aftermath: "Dopo"
+      },
+      pl: {
+        language: "Język",
+        ranking: "Ranking DKP w KVK według danych RokStats i ProKingdoms wygląda tak.",
+        shots: "Kliknij obraz, aby go powiększyć. Tekst na obrazie możesz przetłumaczyć, kiedy chcesz.",
+        inImage: "Przetłumacz tekst na tym obrazie",
+        imageText: "Tekst na obrazie",
+        close: "Zamknij",
+        pre1: "Planowanie stref zostało w całości zrobione przez Rexa, lidera obozu Auvergne.",
+        pre2: "Sprzeciwiliśmy się temu doborowi i nie chcieliśmy go.",
+        pre3: "Później powiedzieliśmy to otwarcie: wybraliście opcję z najmniejszą liczbą walk. To był wasz wybór.",
+        pre4: "Przyjęliśmy to.",
+        talk1: "Wszedł do rozmowy, mówiąc, że mieliśmy przewagę przez mapę, którą sami narysowali, mapę, której się sprzeciwialiśmy. Obóz, któremu przypisywał tę przewagę, został pierwszy w DKP. To samo w sobie jest tragikomiczne.",
+        talk2: "Tutaj wyraźnie pisze, że nie zawarto żadnej umowy DKP. Ironiczne fragmenty dopiero nadchodzą. Czekajcie.",
+        talk3: "A tutaj, jak widać, przed KVK znowu zaakceptowali sprawę RokStats.",
+        talk4: "Potem z Aquą rozmawia się o punktach za zabójstwa, a Rex mówi, żeby użyć RokStats.",
+        talk5: "I on też to akceptuje.",
+        talk6: "Potem znowu twierdzi, że mieliśmy przewagę przez mapę, której się sprzeciwialiśmy i której nie zaakceptowaliśmy, mapę, którą on sam zatwierdził i przyjął.",
+        talk7: "Potem mówi, że nie było porozumienia w sprawie RokStats, dokładnie tego, co widzieliście wyżej. :D",
+        talk8: "Tutaj powiedziałem mu, że byłem pierwszy, niezależnie od strony, którą sprawdzi, i że proszenie o gwiazdkę było wstydem i że mi to nie przystoi.",
+        talk9: "Tutaj mówi, że różnica DKP jest mała. Więc o to chodziło w zastrzeżeniu. Czegoś takiego w życiu nie widziałem. Chyba też mógłbym powiedzieć: «Zabiliście bardzo mało wojska, nie uznaję waszego DKP.» :D",
+        talk10: "Sami narysowali nam plan strefy 6 i go wysłali, a my jak zwykle go zatwierdziliśmy.",
+        talk11: "Potem nasz sojusznik nie trzymał się planu i zablokował nasz marsz. Weszli sami do strefy 5, farmili DKP i nie powiedzieliśmy na to ani słowa.",
+        talk12: "Tutaj próbuje wciągnąć mnie w pułapkę i czeka, aż zgodzę się, żeby ktoś inny przyznał gwiazdkę, ale w tę pułapkę nie wpadnę. :D Z Brittany nie mamy żadnego problemu. Jumong jest Amerykaninem i Rex jest Amerykaninem, więc w tej sytuacji nie byłoby sprawiedliwości. Nie wchodzę w tę grę i nie kładę na stole hazardowym czegoś, co wygrałem słusznie. I jeszcze jedno: sam wyliczył sobie wzór matematyczny. W tym obliczeniu według własnego widzimisię kasuje nasze DKP z 5 grudnia, a jego DKP z 5 grudnia zostaje, i w ten sposób twierdzi, że wyszedł na prowadzenie. Po prostu czekajcie. Komedia dopiero się zaczyna. :D",
+        talk13: "Tutaj napisał do nas w sprawie najazdu wroga przed strefą 6. Powiedzieliśmy: co to za absurd, po co wpuszczać nadchodzącego wroga i po co palić szybkość, zasoby i wojsko, skoro i tak będę walczył. Wyraźnie powiedzieliśmy, że jeśli mają takie myśli, możemy się wycofać, i on to zatwierdził. Oczywiście, gdy sprawy przestały iść po jego myśli, zaczęło się wymigiwanie. :D",
+        talk14: "Tutaj tłumaczy, że nie porozumieliśmy się co do żadnego systemu. Wysyłam mu zrzut, który sam napisał, tego, na co się zgodziliśmy, a tym razem pyta, czy wszyscy się zgodziliśmy. :D Wtedy zaczynam się śmiać, bo o tej porze nie ma już wielu alternatyw. :D I pytam: czy mam napisać «Przeczytałem, zrozumiałem, zatwierdzam, jesteś jedynym liderem, co ty powiesz, to się stanie, Rex»?",
+        talk15: "Teraz jestem już całkowicie wściekły. Bez przerwy twierdzi, że nie było porozumienia DKP, a ja mówię: skoro nie było porozumienia DKP, dlaczego piszesz do Aquy, że martwisz się przez DKP? Dlaczego piszesz o porozumieniu, którego nie ma? Przestań sobie przeczyć.",
+        talk16: "Tutaj mówi, że niewykonanie planu w strefie Z6 wynikało z królestwa w jego własnym obozie. Przeprosił też za to. Przyjmuje sytuację i nie może się sprzeciwić.",
+        talk17: "Tak, i teraz zaczyna się komedia. Tutaj policzyłem to według jego rachunku, którego nie uznaję, tylko dlatego, że byłem ciekawy. I zgadnijcie, na czyją korzyść wyszedł wynik. Mimo że skasowano mi 1,7B DKP, i tak wyszło na naszą korzyść. Hahahaha",
+        talk18: "I od razu zauważył, że źle policzył i przegrał, więc od razu znalazł nowy wzór i policzył jeszcze raz. Tym razem kasuje nasze DKP z 5 grudnia, a swojego nie kasuje. Jeśli DKP z 5 grudnia nie ma być liczone, dlaczego swoje wkłada do rachunku? Właśnie tu jest zła wola, i właśnie tu jest cwaniakowanie. Licząc w ten sposób wysuwa siebie do przodu. I powtarzam: i tak nie akceptuję kasowania DKP. Mówiliśmy mu kilka dni wcześniej: jeśli tak myślisz, wycofujemy się. Walczymy z honorem, idziemy dalej z honorem, nikogo nie zdradzamy i nie patrzymy na nagrodę nikogo.",
+        talk19: "I teraz doszliśmy do punktu, w którym to pęka, do punktu końcowego. Tym razem wszystko jest na wierzchu. Mówi, że przegrał o .40 i że i tak tego nie przyjmie. Pamiętajcie: to jego własna matematyka, i tutaj też przegrywa. Potem mówi: czekaj, szukam nowego wzoru. Hahaha",
+        talk20: "Wraca z nowym wzorem i zupełnie innym obliczeniem i wysunął siebie do przodu. Teraz tylko się z niego nabijam i śmieję, bo nie ma już potrzeby. Niżej wspomina propozycję Aquy, której nie przyjął na początku rozmowy. Już mnie to nie obchodzi. Tylko się śmieję i idę dalej. I mówię mu: cokolwiek będzie, nie przyjmiesz tego. Nawet w twoich własnych rachunkach my wychodzimy na prowadzenie, a ty tego nie przyjmujesz. W tym punkcie sprawa jest już całkowicie skończona.",
+        talk21: "Znowu przyszedł z czymś nowym. Teraz już całkowicie żartuję, bo nie ma o czym rozmawiać. Hahahaha",
+        talk22: "Moim zdaniem to zdjęcie pasuje na koniec rozmowy. :D",
+        empty: "W tej kategorii nie ma jeszcze nic.",
+        close1: "Na koniec dnia chcemy powiedzieć tyle. Plan stref wybrał w całości sam. Plan Z6 zrobił w całości sam. RokStats i resztę przyjął w całości sam. Na końcu, ponieważ sprawy nie szły tak, jak chciał, ciągle porzucał własne decyzje, i naszym zdaniem jest to złe postępowanie. Zrozumieliście, co chcemy powiedzieć. Jeśli chodzi o nasz wkład w KVK, jesteśmy pierwsi w DKP. Jeśli chodzi o nasz wkład w strefie, zatrzymaliśmy obóz, który jest pierwszy w rankingu DKP, i walczyliśmy o to ze wszystkich sił. Unieruchamiając wroga, nie pozwoliliśmy mu wejść do strefy Z6, doprowadziliśmy KVK do sytuacji 9 na 6, i dzięki temu wróg nie chciał już dalej się opierać, bo 9 na 6 to sytuacja właściwie niemożliwa. W zgonach, zabójstwach, leczeniu i KP jesteśmy pierwsi w każdej statystyce. Ale są ludzie, którzy chcą zagarnąć nasze prawo. Cała sprawa właśnie na tym polega.",
+        reading: "Odczytywanie obrazu…",
+        translating: "Tłumaczenie…",
+        unread: "Nie udało się odczytać tekstu na tym obrazie.",
+        missing: "Nie udało się wczytać tego obrazu.",
+        Homepage: "Strona główna",
+        "Before KVK": "Przed KVK",
+        Conversations: "Rozmowy",
+        Aftermath: "Potem"
+      },
+      nl: {
+        language: "Taal",
+        ranking: "De KVK-DKP-ranglijst ziet er volgens RokStats en ProKingdoms zo uit.",
+        shots: "Klik op een afbeelding om hem te vergroten. De tekst in de afbeelding kun je vertalen wanneer je wilt.",
+        inImage: "Vertaal de tekst in deze afbeelding",
+        imageText: "Tekst in de afbeelding",
+        close: "Sluiten",
+        pre1: "De zoneplanning is volledig gedaan door Rex, de leider van het Auvergne-kamp.",
+        pre2: "Wij waren tegen deze matchup en wilden die niet.",
+        pre3: "Later hebben we het openlijk gezegd: jullie kozen de optie met het minste conflict. Dat was jullie keuze.",
+        pre4: "Wij hebben het geaccepteerd.",
+        talk1: "Hij begon het gesprek door te zeggen dat wij een voordeel hadden door de kaart die zij zelf tekenden, de kaart waar wij tegen waren. Het kamp waarvan hij zei dat het dat voordeel had, werd eerste in DKP. Dat op zich is tragikomisch.",
+        talk2: "Hier schrijft hij duidelijk dat er geen DKP-afspraak is gemaakt. De ironische kanten komen langzaam. Wacht.",
+        talk3: "En hier is te zien dat ze de RokStats-kwestie vóór de KVK opnieuw hebben geaccepteerd.",
+        talk4: "Daarna worden met Aqua de killpunten besproken, en Rex zegt: laten we RokStats gebruiken.",
+        talk5: "En hij accepteert dit ook.",
+        talk6: "Daarna beweert hij opnieuw dat wij een voordeel hadden door de kaart waar wij tegen waren en die wij niet accepteerden, de kaart die hij zelf goedkeurde en accepteerde.",
+        talk7: "Daarna zegt hij dat er geen afspraak over RokStats was, precies wat je hierboven zag. :D",
+        talk8: "Hier zei ik hem dat ik eerste was, welke site hij ook bekeek, en dat om de ster vragen beschamend was en dat ik het ongepast vond.",
+        talk9: "Hier zegt hij dat het DKP-verschil klein is. Dat was dus het bezwaar. Zoiets heb ik nog nooit gezien. Ik had denk ik ook kunnen zeggen: «Jullie hebben veel te weinig troepen gedood, ik accepteer jullie DKP niet.» :D",
+        talk10: "Zij tekenden een plan voor zone 6 en stuurden het naar ons, en zoals altijd keurden wij het goed.",
+        talk11: "Later hield onze bondgenoot zich niet aan het plan en blokkeerde onze opmars. Ze gingen alleen zone 5 in, farmden DKP, en wij zeiden er niets van.",
+        talk12: "Hier probeert hij me in een val te lokken en wacht hij tot ik akkoord ga dat iemand anders de ster toekent, maar daar trap ik niet in. :D We hebben geen enkel probleem met Brittany. Jumong is Amerikaans en Rex is Amerikaans, dus in deze situatie zou er geen rechtvaardigheid zijn. Ik doe hier niet aan mee en ik leg iets dat ik terecht heb verdiend niet op een goktafel. En nog iets: hij heeft zelf een wiskundige formule uitgerekend. In die berekening schrapt hij naar eigen inzicht onze DKP van 5 december, terwijl zijn eigen DKP van 5 december blijft staan, en zo beweert hij dat hij voorop is gekomen. Blijf gewoon kijken. De komedie begint pas. :D",
+        talk13: "Hier stuurde hij ons een bericht over een vijandelijke inval vóór zone 6. Wij zeiden: wat een onzin, waarom zou ik de aankomende vijand binnenlaten, en waarom zou ik snelheid, grondstoffen en troepen verbranden als ik toch ga vechten. We zeiden duidelijk dat we ons konden terugtrekken als zij zo dachten, en hij keurde dat goed. Natuurlijk begon het ontwijken toen het niet meer ging zoals hij wilde. :D",
+        talk14: "Hier legt hij uit dat we het over geen enkel systeem eens waren. Ik stuur hem de schermafbeelding die hij zelf schreef van wat we afspraken, en deze keer vraagt hij of we het allemaal eens waren. :D Dan begin ik te lachen, want op dit uur zijn er niet veel alternatieven meer. :D En ik vraag: moet ik schrijven „Ik heb het gelezen, begrepen en goedgekeurd, jij bent de enige leider, wat jij zegt geldt, Rex”?",
+        talk15: "Inmiddels ben ik helemaal kwaad. Hij blijft beweren dat er geen DKP-afspraak was, en ik zeg: als er geen DKP-afspraak was, waarom app je Aqua dan dat je je zorgen maakt vanwege DKP? Waarom schrijf je over een afspraak die niet bestaat? Hou op met jezelf tegen te spreken.",
+        talk16: "Hier zegt hij dat het niet uitvoeren van het plan in zone Z6 kwam van het koninkrijk in zijn eigen kamp. Hij had zich daar ook voor verontschuldigd. Hij aanvaardt de situatie en kan niet tegenspreken.",
+        talk17: "Ja, en nu begint de komedie. Hier heb ik het berekend volgens zijn eigen rekening, die ik niet accepteer, alleen omdat ik nieuwsgierig was. En raad eens aan wiens kant de uitkomst viel. Zelfs met 1,7B van mijn DKP gewist, viel het nog steeds in ons voordeel uit. Hahahaha",
+        talk18: "En meteen zag hij dat hij verkeerd had gerekend en verloren had, dus vond hij meteen een nieuwe formule en rekende hij opnieuw. Deze keer wist hij onze DKP van 5 december en de zijne niet. Als de DKP van 5 december niet meetelt, waarom zet hij dan zijn eigen DKP in de rekening? Hier zit de kwade opzet, en hier zit de sluwheid. Door zo te rekenen zet hij zichzelf vooraan. En ik herhaal het: ik accepteer het wissen van DKP toch al niet. We hadden het hem dagen eerder gezegd: als je zo denkt, trekken wij ons terug. Wij vechten met onze eer, wij gaan verder met onze eer, wij verraden niemand en wij hebben geen oog op iemands beloning.",
+        talk19: "En nu zijn we bij het breekpunt, het eindpunt. Deze keer ligt alles open. Hij zegt dat hij met .40 heeft verloren en dat hij het toch niet zal accepteren. Vergeet niet: dit is zijn eigen rekensom, en ook hier verliest hij. Daarna zegt hij: wacht, ik zoek een nieuwe formule. Hahaha",
+        talk20: "Hij komt terug met een nieuwe formule en een heel andere berekening en heeft zichzelf vooraan gezet. Nu lach ik hem alleen nog uit, want het hoeft niet meer. Onderaan haalt hij het voorstel van Aqua aan dat hij aan het begin van het gesprek niet accepteerde. Het kan me niets meer schelen. Ik lach er alleen om. En ik zeg hem: wat er ook gebeurt, je gaat het niet accepteren. Zelfs in je eigen berekeningen komen wij voorop, en je accepteert het niet. Op dit punt is het al helemaal afgelopen.",
+        talk21: "Hij kwam weer met iets nieuws. Nu maak ik alleen nog een grap, want er valt niets meer te bespreken. Hahahaha",
+        talk22: "Ik vind dat deze afbeelding aan het einde van het gesprek hoort. :D",
+        empty: "In deze categorie staat nog niets.",
+        close1: "Aan het eind van de dag is dit wat we willen zeggen. Het zoneplan heeft hij helemaal zelf gekozen. Het Z6-plan heeft hij helemaal zelf gemaakt. RokStats en de rest heeft hij helemaal zelf aanvaard. Uiteindelijk, omdat het niet ging zoals hij wilde, bleef hij zijn besluiten laten vallen, en naar onze mening is dat verkeerd gedrag. Jullie hebben begrepen wat we bedoelen. Wat onze KVK-bijdrage betreft, staan we eerste in DKP. Wat onze bijdrage in de zone betreft, hebben we het kamp gestopt dat eerste staat in de DKP-ranglijst, en daar hebben we met alles voor gevochten. Door de vijand vast te zetten hebben we hem tegengehouden om zone Z6 binnen te gaan. We hebben de KVK tot een 9 tegen 6 gemaakt, en daardoor wilde de vijand niet langer weerstand bieden, want 9 tegen 6 is een vrijwel onmogelijke situatie. In doden, kills, genezing en KP staan we in elke statistiek voor. Maar er zijn mensen die ons recht willen afpakken. De zaak komt hier precies op neer.",
+        reading: "Afbeelding wordt gelezen…",
+        translating: "Vertalen…",
+        unread: "De tekst in deze afbeelding kon niet worden gelezen.",
+        missing: "Deze afbeelding kon niet worden geladen.",
+        Homepage: "Home",
+        "Before KVK": "Voor de KVK",
+        Conversations: "Gesprekken",
+        Aftermath: "Daarna"
+      },
+      ru: {
+        language: "Язык",
+        ranking: "Рейтинг DKP в KVK по данным RokStats и ProKingdoms выглядит так.",
+        shots: "Нажмите на изображение, чтобы увеличить его. Текст на изображении можно перевести, когда захотите.",
+        inImage: "Перевести текст на этом изображении",
+        imageText: "Текст на изображении",
+        close: "Закрыть",
+        pre1: "Планирование зон полностью сделал Рекс, лидер лагеря Auvergne.",
+        pre2: "Мы выступили против этого матчапа и не хотели его.",
+        pre3: "Позже мы прямо сказали: вы выбрали вариант с наименьшим числом боёв. Это был ваш выбор.",
+        pre4: "Мы это приняли.",
+        talk1: "Он вошёл в разговор, говоря, что у нас было преимущество из-за карты, которую они сами нарисовали и против которой мы были. Лагерь, которому он приписывал это преимущество, стал первым по DKP. Это само по себе трагикомично.",
+        talk2: "Здесь он прямо пишет, что никакого соглашения по DKP не было. Забавные стороны только начинают всплывать. Подождите.",
+        talk3: "И здесь, как видно, до KVK они снова приняли вопрос RokStats.",
+        talk4: "Затем с Аква обсуждают очки за убийства, и Рекс говорит: давайте использовать RokStats.",
+        talk5: "И он это тоже принимает.",
+        talk6: "Затем он снова заявляет, что у нас было преимущество из-за карты, против которой мы были и которую не принимали, карты, которую он сам одобрил и принял.",
+        talk7: "Затем он говорит, что договорённости по RokStats не было, хотя это как раз то, что вы видели выше. :D",
+        talk8: "Здесь я сказал ему, что я был первым, на какой бы сайт он ни посмотрел, и что просить звезду стыдно и что я не считаю это достойным.",
+        talk9: "Здесь он говорит, что разрыв по DKP маленький. Вот и всё возражение. Я такого в жизни не видел. Наверное, я тоже мог бы сказать: «Вы убили слишком мало войск, я не принимаю ваш DKP.» :D",
+        talk10: "Они сами нарисовали нам план зоны 6 и прислали его, и мы, как всегда, его одобрили.",
+        talk11: "Потом наш союзник не придерживался плана и заблокировал наше продвижение. Они одни вошли в зону 5, фармили DKP, и мы не сказали об этом ни слова.",
+        talk12: "Здесь он пытается заманить меня в ловушку и ждёт, что я соглашусь, чтобы звезду отдал кто-то другой, но я в эту ловушку не попадусь. :D К Brittany у нас нет никаких претензий. Jumong американец и Rex американец, поэтому справедливости в такой ситуации не будет. Я в эту игру не играю и не кладу на игорный стол то, что заработал по праву. И ещё: он сам посчитал математическую формулу. В этом расчёте он по своему желанию стирает наш DKP за 5 декабря, а его собственный DKP за 5 декабря остаётся, и так он заявляет, что вышел вперёд. Просто ждите. Комедия только начинается. :D",
+        talk13: "Здесь он написал нам насчёт вражеского налёта до зоны 6. Мы сказали: что за бред, зачем мне впускать идущего врага и зачем жечь скорость, ресурсы и войска, если я всё равно буду сражаться. Мы прямо сказали, что если у них такие мысли, мы можем выйти, и он это одобрил. Конечно, когда дела пошли не так, как он хотел, начались отговорки. :D",
+        talk14: "Здесь он объясняет, что мы ни о какой системе не договаривались. Я отправляю ему скриншот, который он сам написал, о том, о чём мы договорились, и на этот раз он спрашивает, согласились ли мы все. :D Тут я начинаю смеяться, потому что в этот час альтернатив уже почти не осталось. :D И я спрашиваю: мне написать «Прочитал, понял, одобряю, ты единственный лидер, как ты скажешь, так и будет, Rex»?",
+        talk15: "Теперь я уже полностью зол. Он без конца утверждает, что соглашения по DKP не было, а я говорю: если соглашения по DKP не было, зачем ты пишешь Аква и говоришь, что беспокоишься из-за DKP? Зачем ты пишешь о соглашении, которого нет? Хватит противоречить самому себе.",
+        talk16: "Здесь он говорит, что план в зоне Z6 не выполнили из-за королевства в его собственном лагере. Он ещё и извинялся за это. Он принимает ситуацию и не может возразить.",
+        talk17: "Да, и теперь начинается комедия. Здесь я посчитал по его собственному счёту, который я не признаю, только из любопытства. И угадайте, в чью пользу вышел результат. Даже после того как мне стёрли 1,7B DKP, всё равно вышло в нашу пользу. Хахахаха",
+        talk18: "И он сразу заметил, что посчитал неправильно и проиграл, поэтому сразу нашёл новую формулу и посчитал снова. На этот раз он стирает наш DKP за 5 декабря, а свой не стирает. Если DKP за 5 декабря не считается, зачем он ставит свой DKP в расчёт? Вот здесь и есть злой умысел, и вот здесь и есть хитрость. Считая так, он выводит себя вперёд. И повторяю: удаление DKP я и так не принимаю. Мы говорили ему за несколько дней до этого: если ты так думаешь, мы выходим. Мы сражаемся с честью, мы идём дальше с честью, мы никого не предаём и не заримся на чужую награду.",
+        talk19: "И теперь мы дошли до точки разрыва, до финала. На этот раз всё на виду. Он говорит, что проиграл на .40 и всё равно не примет это. Не забывайте: это его собственный расчёт, и здесь он тоже проигрывает. Потом говорит: подожди, я ищу новую формулу. Хахаха",
+        talk20: "Он снова приходит с новой формулой и совсем другим расчётом и выставил себя вперёд. Теперь я только насмехаюсь и смеюсь, потому что больше незачем. Ниже он упоминает предложение Аквы, которое не принял в начале разговора. Мне уже всё равно. Я только смеюсь и иду дальше. И я говорю ему: что бы ни было, ты это не примешь. Даже в твоих собственных расчётах мы впереди, а ты не признаёшь. На этом месте дело уже полностью кончено.",
+        talk21: "Он снова пришёл с чем-то новым. Теперь я уже полностью шучу, потому что говорить больше не о чем. Хахахаха",
+        talk22: "По-моему, эта картинка как раз к концу разговора. :D",
+        empty: "В этой категории пока ничего нет.",
+        close1: "В конце дня мы хотим сказать вот что. План зон он выбрал целиком сам. План Z6 он сделал целиком сам. RokStats и остальное он принял целиком сам. В итоге, потому что всё пошло не так, как он хотел, он раз за разом отказывался от своих решений, и по-нашему это неправильное поведение. Вы поняли, что мы имеем в виду. Что до нашего вклада в KVK, мы на 1-м месте по DKP. Что до нашего вклада в зоне, мы остановили лагерь, который стоит 1-м в рейтинге DKP, и ради этого бились изо всех сил. Заперев врага, мы не дали ему войти в зону Z6, мы довели KVK до положения 9 на 6, и поэтому враг не захотел сопротивляться дальше, потому что 9 на 6 почти невозможное положение. В смертях, убийствах, лечении и KP мы впереди по каждой статистике. Но есть люди, которые хотят отнять наше право. Всё дело именно в этом.",
+        reading: "Чтение изображения…",
+        translating: "Перевод…",
+        unread: "Текст на этом изображении не удалось прочитать.",
+        missing: "Это изображение не удалось загрузить.",
+        Homepage: "Главная",
+        "Before KVK": "До KVK",
+        Conversations: "Разговоры",
+        Aftermath: "После"
+      },
+      uk: {
+        language: "Мова",
+        ranking: "Рейтинг DKP у KVK за даними RokStats і ProKingdoms має такий вигляд.",
+        shots: "Натисніть на зображення, щоб збільшити його. Текст на зображенні можна перекласти, коли захочете.",
+        inImage: "Перекласти текст на цьому зображенні",
+        imageText: "Текст на зображенні",
+        close: "Закрити",
+        pre1: "Планування зон повністю зробив Рекс, лідер табору Auvergne.",
+        pre2: "Ми виступили проти цього матчапу і не хотіли його.",
+        pre3: "Пізніше ми прямо сказали: ви обрали варіант з найменшою кількістю боїв. Це був ваш вибір.",
+        pre4: "Ми це прийняли.",
+        talk1: "Він увійшов у розмову, кажучи, що ми мали перевагу через мапу, яку вони самі намалювали і проти якої ми були. Табір, якому він приписував цю перевагу, став першим за DKP. Це само по собі трагікомічно.",
+        talk2: "Тут він прямо пише, що жодної домовленості щодо DKP не було. Кумедні сторони лише починають з’являтися. Зачекайте.",
+        talk3: "І тут, як видно, до KVK вони знову прийняли питання RokStats.",
+        talk4: "Потім з Аква обговорюють очки за вбивства, і Рекс каже: давайте використовувати RokStats.",
+        talk5: "І він це теж приймає.",
+        talk6: "Потім він знову стверджує, що ми мали перевагу через мапу, проти якої ми були і яку не приймали, мапу, яку він сам схвалив і прийняв.",
+        talk7: "Потім він каже, що домовленості щодо RokStats не було, хоча це саме те, що ви бачили вище. :D",
+        talk8: "Тут я сказав йому, що я був першим, на який би сайт він не подивився, і що просити зірку соромно і що я не вважаю це гідним.",
+        talk9: "Тут він каже, що різниця в DKP мала. Ось і все заперечення. Я такого в житті не бачив. Мабуть, я теж міг би сказати: «Ви вбили надто мало війська, я не приймаю ваш DKP.» :D",
+        talk10: "Вони самі намалювали нам план зони 6 і надіслали його, і ми, як завжди, його схвалили.",
+        talk11: "Потім наш союзник не дотримався плану і заблокував наш наступ. Вони самі увійшли в зону 5, фармили DKP, і ми не сказали про це ні слова.",
+        talk12: "Тут він намагається заманити мене в пастку і чекає, що я погоджуся, щоб зірку віддав хтось інший, але я в цю пастку не потраплю. :D До Brittany у нас немає жодних претензій. Jumong американець і Rex американець, тож справедливості в такій ситуації не буде. Я в цю гру не граю і не кладу на гральний стіл те, що заробив по праву. І ще: він сам порахував математичну формулу. У цьому розрахунку він на свій розсуд стирає наш DKP за 5 грудня, а його власний DKP за 5 грудня лишається, і так він заявляє, що вийшов уперед. Просто чекайте. Комедія лише починається. :D",
+        talk13: "Тут він написав нам щодо ворожого нальоту до зони 6. Ми сказали: що за нісенітниця, навіщо мені впускати ворога, що йде, і навіщо палити швидкість, ресурси й військо, якщо я все одно буду битися. Ми прямо сказали, що якщо в них такі думки, ми можемо вийти, і він це схвалив. Звісно, коли справи пішли не так, як він хотів, почалися відмовки. :D",
+        talk14: "Тут він пояснює, що ми не домовлялися про жодну систему. Я надсилаю йому знімок, який він сам написав, про те, про що ми домовилися, і цього разу він питає, чи всі ми погодилися. :D Тоді я починаю сміятися, бо на цю годину альтернатив уже майже не лишилося. :D І я питаю: мені написати «Прочитав, зрозумів, схвалюю, ти єдиний лідер, як ти скажеш, так і буде, Rex»?",
+        talk15: "Тепер я вже геть злий. Він без кінця твердить, що домовленості щодо DKP не було, а я кажу: якщо домовленості щодо DKP не було, навіщо ти пишеш Аква і кажеш, що хвилюєшся через DKP? Навіщо ти пишеш про домовленість, якої немає? Досить суперечити самому собі.",
+        talk16: "Тут він каже, що план у зоні Z6 не виконали через королівство в його власному таборі. Він ще й вибачався за це. Він приймає ситуацію і не може заперечити.",
+        talk17: "Так, і тепер починається комедія. Тут я порахував за його власним рахунком, якого я не визнаю, лише з цікавості. І вгадайте, на чию користь вийшов результат. Навіть після того як мені стерли 1,7B DKP, усе одно вийшло на нашу користь. Хахахаха",
+        talk18: "І він одразу помітив, що порахував неправильно і програв, тож одразу знайшов нову формулу і порахував знову. Цього разу він стирає наш DKP за 5 грудня, а свій не стирає. Якщо DKP за 5 грудня не рахується, навіщо він ставить свій DKP у розрахунок? Ось тут і є злий намір, і ось тут і є хитрість. Рахуючи так, він виводить себе вперед. І повторюю: видалення DKP я й так не приймаю. Ми казали йому за кілька днів до цього: якщо ти так думаєш, ми виходимо. Ми б'ємося з честю, ми йдемо далі з честю, ми нікого не зраджуємо і не зазіхаємо на чужу нагороду.",
+        talk19: "І тепер ми дійшли до точки розриву, до фіналу. Цього разу все на видноті. Він каже, що програв на .40 і все одно цього не прийме. Не забувайте: це його власний розрахунок, і тут він теж програє. Потім каже: зачекай, я шукаю нову формулу. Хахаха",
+        talk20: "Він знову приходить з новою формулою і зовсім іншим розрахунком і виставив себе вперед. Тепер я тільки кепкую і сміюся, бо більше немає потреби. Нижче він згадує пропозицію Акви, яку не прийняв на початку розмови. Мені вже байдуже. Я тільки сміюся і йду далі. І я кажу йому: що б не було, ти цього не приймеш. Навіть у твоїх власних розрахунках ми попереду, а ти не визнаєш. На цьому місці справа вже повністю закінчена.",
+        talk21: "Він знову прийшов із чимось новим. Тепер я вже геть жартую, бо говорити більше немає про що. Хахахаха",
+        talk22: "На мою думку, ця картинка якраз до кінця розмови. :D",
+        empty: "У цій категорії ще нічого немає.",
+        close1: "Наприкінці дня ми хочемо сказати ось що. План зон він обрав цілком сам. План Z6 він зробив цілком сам. RokStats і решту він прийняв цілком сам. У підсумку, бо все пішло не так, як він хотів, він раз за разом відмовлявся від своїх рішень, і на нашу думку це неправильна поведінка. Ви зрозуміли, що ми маємо на увазі. Щодо нашого внеску в KVK, ми на 1-му місці за DKP. Щодо нашого внеску в зоні, ми зупинили табір, який стоїть 1-м у рейтингу DKP, і заради цього билися з усіх сил. Замкнувши ворога, ми не дали йому увійти в зону Z6, ми довели KVK до становища 9 на 6, і тому ворог не захотів опиратися далі, бо 9 на 6 майже неможливе становище. У смертях, вбивствах, лікуванні та KP ми попереду в кожній статистиці. Але є люди, які хочуть відібрати наше право. Уся справа саме в цьому.",
+        reading: "Читання зображення…",
+        translating: "Переклад…",
+        unread: "Текст на цьому зображенні не вдалося прочитати.",
+        missing: "Це зображення не вдалося завантажити.",
+        Homepage: "Головна",
+        "Before KVK": "До KVK",
+        Conversations: "Розмови",
+        Aftermath: "Після"
+      },
+      ar: {
+        language: "اللغة",
+        ranking: "ترتيب DKP في KVK وفق بيانات RokStats وProKingdoms هو كالتالي.",
+        shots: "انقر الصورة لتكبيرها. يمكنك ترجمة الكتابة داخل الصورة متى شئت.",
+        inImage: "ترجمة الكتابة في هذه الصورة",
+        imageText: "الكتابة في الصورة",
+        close: "إغلاق",
+        pre1: "تخطيط المناطق قام به بالكامل ريكس، قائد معسكر أوفيرن.",
+        pre2: "عارضنا هذا التطابق ولم نرده.",
+        pre3: "لاحقًا قلناها بصراحة: اخترتم الخيار الأقل صراعًا. كان هذا اختياركم.",
+        pre4: "وقبلنا ذلك.",
+        talk1: "دخل الحديث قائلًا إن لدينا أفضلية بسبب الخريطة التي رسموها هم، الخريطة التي عارضناها. المعسكر الذي زعم أن لديه هذه الأفضلية صار الأول في DKP. هذا وحده مأساوي ساخر.",
+        talk2: "هنا يكتب بوضوح أنه لم يُبرم أي اتفاق حول DKP. الجوانب الساخرة بدأت تصل رويدًا. انتظروا.",
+        talk3: "وهنا، كما سيُرى، قبلوا مسألة RokStats مرة أخرى قبل KVK.",
+        talk4: "بعد ذلك يُتحدَّث مع أكوا عن نقاط القتل، ويقول ريكس لنستخدم RokStats.",
+        talk5: "وهو يقبل ذلك أيضًا.",
+        talk6: "بعد ذلك يدّعي مرة أخرى أن لدينا أفضلية بسبب الخريطة التي اعترضنا عليها ولم نقبلها، الخريطة التي وافق عليها هو وقبلها.",
+        talk7: "بعد ذلك يقول إنه لم يكن هناك اتفاق على RokStats، وهو ما رأيتموه أعلاه. :D",
+        talk8: "هنا قلت له إنني كنت الأول مهما نظر إلى أي موقع، وإن طلب النجمة أمر مخزٍ وإنني لا أراه لائقًا.",
+        talk9: "هنا يقول إن فارق DKP صغير. فكان هذا اعتراضه. لم أرَ شيئًا كهذا في حياتي. أظن أنني كنت أستطيع أن أقول أنا أيضًا: «قتلتم جنودًا قليلين جدًا، لا أقبل نقاط DKP الخاصة بكم.» :D",
+        talk10: "رسموا لنا خطة لمنطقة Z6 وأرسلوها، ووافقنا عليها كالعادة.",
+        talk11: "بعد ذلك لم يلتزم حليفنا بالخطة وعرقل تقدمنا. دخلوا منطقة Z5 وحدهم وجمعوا DKP، ولم نتفوه بكلمة.",
+        talk12: "هنا يحاول جرّي إلى فخ وينتظر أن أوافق على أن يمنح النجمة شخص آخر، لكنني لن أقع في هذا الفخ. :D ليست لدينا أي مشكلة مع Brittany. جومونغ أمريكي وريكس أمريكي، لذلك لن تكون هناك عدالة في هذا الوضع. لن أدخل هذه اللعبة ولن أضع على طاولة القمار شيئًا كسبته بحقي. وأمر آخر: حسب لنفسه معادلة رياضية. في هذا الحساب يحذف DKP الخاص بنا في 5 ديسمبر كما يشاء، بينما يبقى DKP الخاص به في 5 ديسمبر، وهكذا يدّعي أنه تقدّم. فقط انتظروا. الفيلم الكوميدي ما زال في بدايته. :D",
+        talk13: "هنا راسل جانبنا بخصوص غارة العدو قبل منطقة Z6. قلنا: ما هذا الهراء، لماذا أُدخل العدو القادم، ولماذا أُحرق السرعة والموارد والجنود إذا كنت سأقاتل على أي حال. قلنا لهم بوضوح إن كانت لديهم مثل هذه الأفكار فيمكننا الانسحاب، ووافق على ذلك. وطبعًا عندما لم تجرِ الأمور كما أراد بدأت المراوغات. :D",
+        talk14: "هنا يشرح أننا لم نتفق على أي نظام. أرسل له اللقطة التي كتبها هو بنفسه لما اتفقنا عليه، وهذه المرة يسأل هل اتفقنا جميعًا. :D عندها أبدأ بالضحك، لأنه في هذه الساعة لم يبقَ كثير من البدائل. :D وأسأل: هل أكتب «قرأت وفهمت ووافقت، أنت القائد الوحيد، ما تقوله يتم، ريكس»؟",
+        talk15: "الآن غضبت تمامًا. يواصل الادعاء بأنه لم يكن هناك اتفاق DKP، وأنا أقول: إذا لم يكن هناك اتفاق DKP، فلماذا تراسل أكوا وتقول إنك قلق بسبب DKP؟ لماذا تكتب عن اتفاق غير موجود؟ كفّ عن التناقض.",
+        talk16: "هنا يقول إن عدم تنفيذ الخطة في المنطقة Z6 جاء من المملكة في معسكره نفسه. وقد اعتذر عن ذلك أيضًا. يقبل الوضع ولا يستطيع الاعتراض.",
+        talk17: "نعم، والآن تبدأ الكوميديا. هنا حسبت بحسابه هو، الذي لا أقبله، فقط لأنني كنت فضوليًا. وخمّنوا لصالح من خرجت النتيجة. حتى بعد حذف 1.7B من DKP الخاص بي، خرجت النتيجة لصالحنا مرة أخرى. هاهاهاها",
+        talk18: "وفورًا لاحظ أنه حسب خطأ وأنه خسر، فوجد فورًا معادلة جديدة وأعاد الحساب. هذه المرة يحذف DKP الخاص بنا في 5 ديسمبر ولا يحذف DKP الخاص به. إذا كان DKP يوم 5 ديسمبر لن يُحسب، فلماذا يضع DKP الخاص به في الحساب؟ هنا تكمن سوء النية، وهنا يكمن المكر. وبحسابه بهذه الطريقة يقدّم نفسه. وأكرر: أنا أصلًا لا أقبل حذف DKP. كنا قد قلنا له قبل أيام: إذا كان هذا تفكيرك فسننسحب. نحارب بشرفنا، ونمضي بشرفنا، ولا نخون أحدًا، ولا عين لنا على مكافأة أحد.",
+        talk19: "والآن وصلنا إلى نقطة الانقطاع، إلى النقطة النهائية. هذه المرة كل شيء مكشوف. يقول إنه خسر بـ .40 وإنه مع ذلك لن يقبل. لا تنسوا: هذه حساباته هو، وهنا أيضًا يخسر. ثم يقول: انتظر، أبحث عن معادلة جديدة. هاهاها",
+        talk20: "يعود بصيغة جديدة وحساب مختلف تمامًا وقد قدّم نفسه. الآن أسخر وأضحك فقط، لأنه لم يعد هناك داعٍ. في الأسفل يذكر اقتراح أكوا الذي لم يقبله في بداية الحديث. لم أعد أبالي. أضحك وأمضي. وأقول له: مهما كان، لن تقبل. حتى في حساباتك أنت نحن في المقدمة وأنت لا تقبل. وعند هذه النقطة انتهى الأمر تمامًا.",
+        talk21: "عاد مرة أخرى بشيء جديد. الآن أمزح تمامًا، لأنه لم يبقَ ما يقال. هاهاهاها",
+        talk22: "أعتقد أن هذه الصورة تليق بنهاية الحديث. :D",
+        empty: "لا يوجد شيء في هذا القسم بعد.",
+        close1: "في نهاية اليوم، هذا ما نريد قوله. خطة المناطق اختارها بنفسه بالكامل. خطة Z6 وضعها بنفسه بالكامل. RokStats وما شابه قبله بنفسه بالكامل. وفي النهاية، لأن الأمور لم تجرِ كما أراد، ظل يتراجع عن قراراته، وهذا في نظرنا تصرف خاطئ. لقد فهمتم ما نعنيه. أما مساهمتنا في KVK، فنحن في المرتبة الأولى في DKP. وأما مساهمتنا في المنطقة، فقد أوقفنا المعسكر صاحب المرتبة الأولى في ترتيب DKP، وقاتلنا من أجل ذلك بكل ما لدينا. بحبس العدو منعناه من دخول منطقة Z6، وجعلنا الـ KVK في وضع 9 ضد 6، ولهذا لم يعد العدو يريد المقاومة، لأن 9 ضد 6 وضع شبه مستحيل. في الموت والقتل والعلاج وKP نحن في الصدارة في كل إحصائية. لكن هناك من يريد اغتصاب حقنا. الأمر كله يقف عند هذا.",
+        reading: "جارٍ قراءة الصورة…",
+        translating: "جارٍ الترجمة…",
+        unread: "تعذر قراءة النص في هذه الصورة.",
+        missing: "تعذر تحميل هذه الصورة.",
+        Homepage: "الصفحة الرئيسية",
+        "Before KVK": "قبل KVK",
+        Conversations: "المحادثات",
+        Aftermath: "ما بعد"
+      },
+      fa: {
+        language: "زبان",
+        ranking: "رتبه‌بندی DKP در KVK بر اساس داده‌های RokStats و ProKingdoms به این شکل است.",
+        shots: "روی تصویر بزنید تا بزرگ شود. نوشته داخل تصویر را هر وقت بخواهید می‌توانید ترجمه کنید.",
+        inImage: "ترجمه نوشته داخل این تصویر",
+        imageText: "نوشته داخل تصویر",
+        close: "بستن",
+        pre1: "برنامه‌ریزی مناطق را کاملاً رکس، رهبر اردوگاه اوورن، انجام داد.",
+        pre2: "ما با این مسابقه مخالفت کردیم و آن را نمی‌خواستیم.",
+        pre3: "بعداً آشکارا گفتیم: شما گزینه‌ای را انتخاب کردید که کمترین درگیری را داشت. این انتخاب شما بود.",
+        pre4: "و ما آن را پذیرفتیم.",
+        talk1: "او با این حرف وارد گفتگو شد که ما به‌خاطر نقشه‌ای که خودشان کشیدند و ما با آن مخالف بودیم، برتری داشتیم. اردوگاهی که ادعا می‌کرد این برتری را دارد، در DKP اول شد. این خودش جدا تراژیکامیک است.",
+        talk2: "اینجا آشکارا نوشته که هیچ توافق DKP انجام نشده. بخش‌های خنده‌دار کم‌کم می‌رسند. صبر کنید.",
+        talk3: "و اینجا، چنان‌که دیده می‌شود، پیش از KVK موضوع RokStats را دوباره پذیرفتند.",
+        talk4: "بعد با آکوا درباره امتیاز کشتار صحبت می‌شود و رکس می‌گوید RokStats را به کار ببریم.",
+        talk5: "و او این را هم می‌پذیرد.",
+        talk6: "بعد دوباره ادعا می‌کند که ما به‌خاطر نقشه‌ای که به آن اعتراض کردیم و نپذیرفتیم برتری داشتیم؛ همان نقشه‌ای که خودش تأیید کرد و پذیرفت.",
+        talk7: "بعد می‌گوید روی RokStats توافقی نبوده، همان چیزی که بالاتر دیدید. :D",
+        talk8: "اینجا به او گفتم هر سایتی را که نگاه کند من اول بودم، و اینکه خواستن ستاره شرم‌آور است و آن را شایسته نمی‌دانم.",
+        talk9: "اینجا می‌گوید اختلاف DKP کم است. اعتراضش همین بوده. در عمرم چنین چیزی ندیده‌ام. فکر کنم من هم می‌توانستم بگویم: «سرباز خیلی کمی کشتید، DKP شما را قبول ندارم.» :D",
+        talk10: "خودشان برای منطقه Z6 نقشه کشیدند و برای ما فرستادند، و ما مثل همیشه آن را تأیید کردیم.",
+        talk11: "بعد متحد ما به نقشه پایبند نماند و پیشروی ما را سد کرد. تنها وارد منطقه Z5 شدند و DKP جمع کردند، و ما هم هیچ اعتراضی نکردیم.",
+        talk12: "اینجا سعی می‌کند مرا به دام بکشاند و منتظر است برای اینکه ستاره را کس دیگری بدهد اوکی بدهم، اما من در این دام نمی‌افتم. :D با Brittany هیچ مشکلی نداریم. فقط جومونگ آمریکایی است و رکس آمریکایی. در چنین وضعی عدالتی نخواهد بود، برای همین وارد این بازی نمی‌شوم و چیزی را که به حق به دست آورده‌ام روی میز قمار نمی‌گذارم. موضوع دیگر: خودش یک فرمول ریاضی حساب کرده. در این محاسبه به دلخواه DKP پنجم دسامبر ما را پاک می‌کند، DKP پنجم دسامبر خودش سر جایش می‌ماند و این‌طور ادعا می‌کند که جلو افتاده. فقط منتظر بمانید. فیلم کمدی تازه شروع شده. :D",
+        talk13: "اینجا درباره یورش دشمن پیش از منطقه Z6 به طرف ما پیام داد. ما گفتیم این چه مزخرفی است، چرا دشمنِ در راه را راه بدهم و اگر قرار است بجنگم چرا سرعت و منبع و سرباز بسوزانم. روشن گفتیم اگر چنین فکری دارند می‌توانیم کنار بکشیم، و او این را تأیید کرد. البته بعد که کارها آن‌طور که می‌خواست پیش نرفت، طفره رفتن‌ها شروع شد. :D",
+        talk14: "اینجا توضیح می‌دهد که روی هیچ سامانه‌ای توافق نکرده‌ایم. عکس همان چیزی را که خودش نوشته و بر سرش توافق کرده بودیم برایش می‌فرستم، و این بار می‌پرسد آیا همه توافق کردیم. :D آن‌وقت شروع به خندیدن می‌کنم، چون از این ساعت به بعد جایگزین زیادی نمانده. :D و می‌پرسم: بنویسم «خواندم، فهمیدم، تأیید می‌کنم، تنها رهبر تویی، هرچه تو بگویی همان می‌شود، رکس»؟",
+        talk15: "حالا کاملاً عصبانی شده‌ام. مدام ادعا می‌کند توافق DKP وجود نداشته، و من می‌گویم: اگر توافق DKP نبود، چرا به آکوا پیام می‌دهی و می‌گویی به‌خاطر DKP نگران هستی؟ چرا برای توافقی که وجود ندارد می‌نویسی؟ دیگر متناقض نباش.",
+        talk16: "اینجا می‌گوید اجرا نشدن نقشه در منطقه Z6 از پادشاهیِ اردوگاه خودش بوده. برای این هم عذرخواهی کرده بود. وضعیت را می‌پذیرد و نمی‌تواند اعتراض کند.",
+        talk17: "بله، و حالا کمدی شروع می‌شود. اینجا با حساب خودش حساب کردم، حسابی که قبولش ندارم، فقط چون کنجکاو بودم. و حدس بزنید نتیجه به نفع چه کسی درآمد. با وجود اینکه ۱٫۷B از DKP من پاک شد، باز هم به نفع ما درآمد. هاهاهاها",
+        talk18: "و فوراً متوجه شد که اشتباه حساب کرده و باخته، پس فوراً یک فرمول جدید پیدا کرد و دوباره حساب کرد. این بار DKP ما در ۵ دسامبر را پاک می‌کند و DKP خودش را پاک نمی‌کند. اگر DKP پنجم دسامبر قرار نیست حساب شود، چرا DKP خودش را در حساب می‌گذارد؟ اینجاست که سوءنیت هست، و اینجاست که زرنگی هست. با این جور حساب کردن خودش را جلو می‌اندازد. و تکرار می‌کنم: پاک شدن DKP را از قبل قبول ندارم. چند روز قبل به او گفته بودیم: اگر چنین فکری داری کنار می‌کشیم. ما با شرافت می‌جنگیم، با شرافت ادامه می‌دهیم، به کسی خیانت نمی‌کنیم و چشممان به جایزهٔ کسی نیست.",
+        talk19: "و حالا به نقطهٔ گسست رسیدیم، به نقطهٔ پایانی. این بار همه‌چیز رو است. می‌گوید با .40 باخته و باز هم قبول نخواهد کرد. فراموش نکنید: این حساب ریاضی خودش است و اینجا هم می‌بازد. بعد می‌گوید: صبر کن، دارم فرمول جدید پیدا می‌کنم. هاهاها",
+        talk20: "با یک فرمول تازه و یک محاسبهٔ کاملاً متفاوت برمی‌گردد و خودش را جلو انداخته. حالا فقط مسخره می‌کنم و می‌خندم، چون دیگر لازم نیست. پایین، از پیشنهاد آکوا حرف می‌زند که اول گفتگو قبولش نکرده بود. دیگر برایم مهم نیست. فقط می‌خندم و رد می‌شوم. و به او می‌گویم: هرچه باشد قبول نخواهی کرد. حتی در حساب‌های خودت ما جلو هستیم و تو قبول نمی‌کنی. و در این نقطه کار کاملاً تمام شده است.",
+        talk21: "دوباره با یک چیز تازه آمد. حالا کاملاً شوخی می‌کنم، چون دیگر حرفی برای گفتن نمانده. هاهاهاها",
+        talk22: "به نظرم این تصویر برای پایان گفتگو مناسب است. :D",
+        empty: "هنوز چیزی در این دسته نیست.",
+        close1: "در پایان روز، این است آنچه می‌خواهیم بگوییم. نقشهٔ مناطق را کاملاً خودش انتخاب کرد. نقشهٔ Z6 را کاملاً خودش کشید. RokStats و بقیه را کاملاً خودش پذیرفت. در پایان، چون کارها آن‌طور که می‌خواست پیش نرفت، پیوسته از تصمیم‌هایش برگشت، و این به نظر ما رفتار نادرستی است. فهمیدید چه می‌گوییم. اگر به سهم ما در KVK برسیم، در DKP نفر اول هستیم. اگر به سهم منطقه‌ای ما برسیم، اردوگاهی را که در رده‌بندی DKP اول است متوقف کردیم و برای این با تمام توان جنگیدیم. با قفل کردن دشمن جلوی ورودشان به منطقهٔ Z6 را گرفتیم، KVK را به وضعیت ۹ در برابر ۶ رساندیم، و به همین دلیل دشمن دیگر نخواست مقاومت کند، چون ۹ در برابر ۶ وضعیتی تقریباً ناممکن است. در مرگ، کشتار، درمان و KP در هر آمار جلو هستیم. اما کسانی هستند که می‌خواهند حق ما را غصب کنند. ماجرا دقیقاً همین است.",
+        reading: "در حال خواندن تصویر…",
+        translating: "در حال ترجمه…",
+        unread: "متن این تصویر خوانده نشد.",
+        missing: "این تصویر بارگذاری نشد.",
+        Homepage: "صفحه اصلی",
+        "Before KVK": "پیش از KVK",
+        Conversations: "گفتگوها",
+        Aftermath: "پس از آن"
+      },
+      zh: {
+        language: "语言",
+        ranking: "根据 RokStats 和 ProKingdoms 的数据，KVK DKP 排名如下。",
+        shots: "点击图片即可放大。你可以随时翻译图片里的文字。",
+        inImage: "翻译这张图片里的文字",
+        imageText: "图片中的文字",
+        close: "关闭",
+        pre1: "区域规划完全由奥弗涅营地领袖 Rex 完成。",
+        pre2: "我们反对这次对阵，也不想要它。",
+        pre3: "后来我们公开说明：你们选择了冲突最少的方案。这是你们的选择。",
+        pre4: "我们接受了。",
+        talk1: "他一开口就说，因为他们自己画的、而我们反对的那张地图，我们占了优势。他声称占有优势的营地，DKP 排到了第一。这一点本身就很讽刺。",
+        talk2: "这里他写得很清楚：从来没有达成任何 DKP 协议。好笑的地方才刚刚开始。请等一等。",
+        talk3: "这里可以看到，他们在 KVK 之前再次接受了 RokStats 这件事。",
+        talk4: "之后他们和 Aqua 讨论击杀分数，Rex 说我们用 RokStats 吧。",
+        talk5: "而且他也接受了这一点。",
+        talk6: "之后他又声称，因为那张我们反对、没有接受、而由他本人批准并接受的地图，我们占了优势。",
+        talk7: "之后他又说，关于 RokStats 并没有达成协议，而那正是你们在上面看到的。:D",
+        talk8: "这里我告诉他，无论看哪个网站，我都是第一，而索要星星是可耻的，我认为这不体面。",
+        talk9: "这里他说 DKP 差距很小。原来异议就是这个。我这辈子没见过这种事。我想我也可以说：「你们杀的兵太少了，我不承认你们的 DKP。」:D",
+        talk10: "他们自己给 Z6 区域画了计划发给我们，我们一如既往地批准了。",
+        talk11: "后来我们的盟友没有遵守计划，挡住了我们的推进。他们独自进入 Z5 刷 DKP，而我们一句话也没说。",
+        talk12: "这里他想把我引进陷阱，等我同意由别人来发这颗星，但我不会上当。:D 我们和 Brittany 没有任何问题。只是 Jumong 是美国人，Rex 也是美国人，这种情况下不会有公正，所以我不会接这个球，也不会把我凭实力赢得的东西放到赌桌上。另一件事：他自己算了一套数学公式。在这个计算里，他随自己的意思删掉我们 12 月 5 日的 DKP，他自己 12 月 5 日的 DKP 还留着，然后声称自己这样就领先了。请继续看。这场喜剧才刚刚开始。:D",
+        talk13: "这里他在 Z6 区域之前，就敌人突袭的事给我们发了消息。我们说这是什么荒唐话：我为什么要放进来犯的敌人，既然反正要打，为什么要烧掉加速、资源和兵。我们明说，如果他们有这种想法，我们可以退出，他也同意了。当然，后来事情没有按他想的走，推脱就开始了。:D",
+        talk14: "这里他说我们在任何制度上都没有达成协议。我把他自己写下的、我们达成一致的那张截图发给他，这次他问我们是不是全都同意了。:D 到这一步我开始笑，因为这个时候已经没有多少别的路了。:D 于是我问：我是不是该写「我已阅读、理解并批准，你是唯一的领袖，你说了算，Rex」？",
+        talk15: "到这一步我彻底火了。他不停声称没有 DKP 协议，我就说：既然没有 DKP 协议，你为什么给 Aqua 发消息，说你因为 DKP 而担心？为什么为一个不存在的协议写这些？别再自相矛盾了。",
+        talk16: "这里他说，Z6 区域的计划没有执行，是他自己阵营里的王国造成的。他还为此道过歉。他接受了这个情况，没法再反对。",
+        talk17: "对，现在喜剧开始了。这里我用他的算法算了一遍，我并不接受这套算法，只是好奇。猜猜结果站在谁那边。就算删掉了我 1.7B 的 DKP，结果还是我们领先。哈哈哈哈",
+        talk18: "他马上发现自己算错了、输了，于是马上找了个新公式再算一遍。这一次他删掉我们 12 月 5 日的 DKP，自己的却不删。如果 12 月 5 日的 DKP 不算，他为什么把自己的 DKP 算进去？这里就有恶意，这里就有心眼。他用这种算法把自己算到前面。我再说一遍：删 DKP 这件事我本来就不接受。几天前我们就对他说过：你要是这么想，我们就退出。我们凭荣誉而战，凭荣誉继续，不背叛任何人，也不觊觎任何人的奖励。",
+        talk19: "现在事情彻底裂开了，到了最后这一步。这一次一切都摆在明面上。他说自己以 .40 输掉了，可他还是不接受。记住，这是他自己的数学算法，在这里他也输了。然后他说：等着，我在找新公式。哈哈哈哈",
+        talk20: "他又拿着一个新公式和一套完全不同的算法回来了，还把自己算到了前面。现在我只是在取笑、在笑，因为已经没有必要了。下面他还提起谈话一开始他不接受的 Aqua 方案。我已经不在乎了，只是笑笑就过去。我也对他说：不管怎样你都不会接受。就算在你自己的算法里我们也在前面，你还是不承认。到这一步，事情已经彻底结束了。",
+        talk21: "他又拿着新东西来了。现在我完全在开玩笑，因为已经没什么可说的了。哈哈哈哈",
+        talk22: "我觉得这张图适合放在这段对话的最后。:D",
+        empty: "此分类中还没有内容。",
+        close1: "说到底，我们想说的是这些。区域计划完全是他自己选的。Z6 的计划完全是他自己做的。RokStats 以及其余的，也完全是他自己接受的。到头来，因为事情没有按他想的走，他不断地放弃自己的决定，在我们看来这是错误的做法。你们明白我们的意思。说到我们对 KVK 的贡献，DKP 我们排第 1。说到我们对区域的贡献，我们拦住了 DKP 排名第 1 的阵营，为此拼尽了全力。我们锁住敌人，不让他们进入 Z6 区域，把 KVK 变成了 9 对 6，因此敌人不想再抵抗下去，因为 9 对 6 几乎是不可能的局面。死亡、击杀、治疗和 KP，每一项统计我们都在前面。但有人想夺走我们的权利。事情完全就是这样。",
+        reading: "正在读取图片…",
+        translating: "正在翻译…",
+        unread: "无法读取这张图片中的文字。",
+        missing: "无法加载这张图片。",
+        Homepage: "首页",
+        "Before KVK": "KVK 之前",
+        Conversations: "对话",
+        Aftermath: "之后"
+      },
+      ja: {
+        language: "言語",
+        ranking: "RokStats と ProKingdoms のデータによる KVK の DKP 順位は次のとおりです。",
+        shots: "画像をクリックすると拡大します。画像の中の文字は好きなときに翻訳できます。",
+        inImage: "この画像の文字を翻訳",
+        imageText: "画像内の文字",
+        close: "閉じる",
+        pre1: "ゾーン計画は、Auvergne陣営のリーダーであるRexがすべて行いました。",
+        pre2: "私たちはこのマッチアップに反対し、望んでいませんでした。",
+        pre3: "その後、公に述べました。あなたたちは衝突が最も少ない選択肢を選んだ。それはあなたたちの選択だった。",
+        pre4: "私たちはそれを受け入れました。",
+        talk1: "彼は、自分たちが描き、私たちが反対した地図のおかげで私たちに有利だったと言って会話に入った。有利だと主張した陣営が DKP で1位になった。それだけでも皮肉な話だ。",
+        talk2: "ここでは、DKP の合意は一切なかったとはっきり書かれている。おかしな部分はこれから少しずつ出てくる。待っていてほしい。",
+        talk3: "そしてここで分かるように、彼らは KVK の前に RokStats の件を再び受け入れている。",
+        talk4: "その後、Aqua とキルポイントについて話され、Rex は RokStats を使おうと言う。",
+        talk5: "そして彼はこれも受け入れている。",
+        talk6: "その後、私たちが反対して受け入れなかった、彼自身が承認して受け入れた地図のおかげで、再び私たちに有利だったと主張する。",
+        talk7: "その後、上で見たとおりの RokStats について合意はなかったと言う。:D",
+        talk8: "ここでは、どのサイトを見ても自分が1位だと伝え、星を求めるのは恥ずかしく、似合わないと言った。",
+        talk9: "ここでは DKP の差が小さいと言う。異議はこれだったのか。こんなものは生まれてから見たことがない。こちらも「兵をほとんど倒していないのだから、君たちの DKP は認めない」と言えたかもしれない。:D",
+        talk10: "彼らは Z6 区域の計画を描いて送り、私たちはいつもどおりそれを承認した。",
+        talk11: "その後、同盟は計画を守らず、私たちの前進を妨げた。彼らは単独で Z5 に入り DKP を稼ぎ、私たちはそのことに何も言わなかった。",
+        talk12: "ここでは罠にかけようとして、星を別の誰かが渡すことに同意するのを待っているが、この罠には落ちない。:D Brittany とは何の問題もない。Jumong がアメリカ人で Rex もアメリカ人だ。この状況では公正はないので、この話には乗らないし、正当に勝ち取ったものを賭博台には載せない。もう一つ。彼は自分で数式を計算した。その計算では勝手にこちらの12月5日の DKP を消し、自分の12月5日の DKP は残したまま、それで自分が上回ったと主張している。ただ待っていてほしい。喜劇はまだ始まったばかりだ。:D",
+        talk13: "ここでは Z6 区域の前に敵が襲撃することについて、こちらの側へメッセージを送ってきた。私たちは、何という無茶だ、来る敵を中に入れるのか、戦うならなぜ速度も資源も兵も燃やすのか、と言った。そういう考えがあるなら撤退できるとはっきり伝え、彼はそれを認めた。もちろん、後になって思いどおりに進まなくなると、逃げが始まった。:D",
+        talk14: "ここでは、どの制度にも合意していないと説明する。合意した内容を彼自身が書いた画像を送ると、今度は全員が合意したのかと聞いてくる。:D この時間になると代わりの手がほとんどないので、私は笑い始める。:D そして聞く。「読みました、理解しました、承認します。唯一のリーダーはあなたです。あなたの言うとおりです、Rex」と書けばいいのか、と。",
+        talk15: "もう完全に怒っている。DKP の合意はなかったと繰り返し主張するので、私は言う。DKP の合意がないなら、なぜ Aqua にメッセージを送り、DKP のことで心配だと言うのか。存在しない合意について、なぜ書くのか。もう矛盾するのはやめろ。",
+        talk16: "ここでは、Z6 区域で計画を実行しなかった原因は自分の陣営の王国にあると言っている。この件では謝罪もしていた。状況を認めており、異議を唱えられない。",
+        talk17: "そう、ここから喜劇が始まる。ここでは、認めていない彼の計算で、好奇心だけで計算してみた。さて、結果は誰の有利に出ただろう。自分の DKP が 1.7B 消されても、やはりこちらの有利だった。はははは",
+        talk18: "そして彼はすぐに、計算を誤り負けたことに気づき、すぐに新しい式を見つけて計算し直した。今度は12月5日のこちらの DKP を消し、自分の DKP は消さない。12月5日の DKP を数えないなら、なぜ自分の DKP は計算に入れるのか。ここに悪意があり、ここに狡さがある。そう計算して自分を前に出している。もう一度言う。DKP を消すこと自体、もともと認めていない。何日も前に彼に言っていた。そんな考えなら我々は撤退する。名誉を持って戦い、名誉を持って続ける。誰も裏切らず、誰の報酬にも目を向けない、と。",
+        talk19: "そして今、話が切れた最終地点に来た。今回はすべてが表に出ている。彼は .40 で負けたと言い、それでも受け入れないと言う。忘れないでほしい。これは彼自身の計算であり、ここでも負けている。それから、待て、新しい式を探している、と言う。はははは",
+        talk20: "新しい式とまったく別の計算でまた来て、自分を前に出している。もうからかって笑うだけだ。それ以上やる必要がない。下のほうでは、会話の最初に受け入れなかった Aqua の提案に触れている。もう気にしない。笑って済ませるだけだ。そしてこう言う。何があっても君は受け入れない。君自身の計算でもこちらが前なのに、認めない、と。この時点で話はもう完全に終わっている。",
+        talk21: "また何か新しいもので来た。もう完全にふざけている。話すことが残っていないからだ。はははは",
+        talk22: "この絵は会話の最後にぴったりだと思う。:D",
+        empty: "このカテゴリにはまだ何もありません。",
+        close1: "一日の終わりに、私たちが言いたいのはこれだ。ゾーン計画はすべて彼自身が選んだ。Z6 の計画もすべて彼自身が作った。RokStats とその他も、すべて彼自身が受け入れた。結末として、物事が自分の思いどおりに進まなかったため、彼は自分の決定を繰り返し捨てた。私たちの見方では、これは誤った振る舞いだ。私たちの意味は分かったはずだ。KVK への貢献について言えば、DKP で 1 位だ。地域への貢献について言えば、DKP 順位で 1 位の陣営を止め、そのために全力で戦った。敵を封じ込めて Z6 区域への進入を阻み、KVK を 9 対 6 の状態にした。そのおかげで敵はこれ以上抵抗しようとしなかった。9 対 6 はほぼ不可能な状況だからだ。死亡、撃破、回復、KP、どの統計でも私たちが前にいる。しかし私たちの権利を奪おうとする者たちがいる。事のすべてはこれだけだ。",
+        reading: "画像を読み取っています…",
+        translating: "翻訳しています…",
+        unread: "この画像の文字は読み取れませんでした。",
+        missing: "この画像を読み込めませんでした。",
+        Homepage: "ホーム",
+        "Before KVK": "KVK 前",
+        Conversations: "会話",
+        Aftermath: "その後"
+      },
+      ko: {
+        language: "언어",
+        ranking: "RokStats와 ProKingdoms 자료에 따른 KVK DKP 순위는 다음과 같습니다.",
+        shots: "이미지를 누르면 커집니다. 이미지 안의 글은 원할 때 번역할 수 있습니다.",
+        inImage: "이 이미지의 글을 번역",
+        imageText: "이미지 속 글",
+        close: "닫기",
+        pre1: "지역 계획은 Auvergne 캠프 리더인 Rex가 전부 했습니다.",
+        pre2: "우리는 이 매치업에 반대했고, 원하지 않았습니다.",
+        pre3: "나중에 분명히 말했습니다. 여러분은 충돌이 가장 적은 선택을 골랐습니다. 그것은 여러분의 선택이었습니다.",
+        pre4: "우리는 그것을 받아들였습니다.",
+        talk1: "그는 자기들이 직접 그렸고 우리가 반대한 지도 때문에 우리에게 이점이 있었다며 대화에 들어왔다. 이점이 있다고 주장한 캠프가 DKP 1위가 되었다. 이것만으로도 비극적이면서 웃기다.",
+        talk2: "여기서는 DKP 합의가 전혀 없었다는 점이 분명하게 적혀 있다. 우스운 부분은 이제 천천히 나온다. 기다려 달라.",
+        talk3: "그리고 여기서 보이듯, 그들은 KVK 전에 RokStats 문제를 다시 받아들였다.",
+        talk4: "그다음 Aqua와 처치 점수에 대해 이야기하고, Rex는 RokStats를 쓰자고 한다.",
+        talk5: "그리고 그도 이것을 받아들인다.",
+        talk6: "그다음 그는, 우리가 반대하고 받아들이지 않았으며 그 자신이 승인하고 받아들인 지도 때문에 우리에게 다시 이점이 있었다고 주장한다.",
+        talk7: "그다음 그는, 위에서 본 바로 그 RokStats에 대해 합의가 없었다고 말한다. :D",
+        talk8: "여기서 나는 어느 사이트를 보든 내가 1위라고 말했고, 별을 요구하는 것은 부끄럽고 어울리지 않는다고 말했다.",
+        talk9: "여기서 그는 DKP 차이가 적다고 말한다. 이의가 이것이었다. 평생 이런 일은 본 적이 없다. 나도 「병사를 너무 적게 죽였으니 너희 DKP는 인정하지 않는다」고 말할 수 있었겠다. :D",
+        talk10: "그들이 Z6 구역 계획을 그려 보냈고, 우리는 언제나처럼 그것을 승인했다.",
+        talk11: "그다음 우리 동맹은 계획을 지키지 않고 우리의 전진을 막았다. 그들은 혼자 Z5에 들어가 DKP를 쌓았고, 우리는 아무 말도 하지 않았다.",
+        talk12: "여기서 그는 나를 함정으로 끌어들이려 하고, 별을 다른 사람이 주는 데 내가 오케이하기를 기다리지만, 나는 이 함정에 빠지지 않는다. :D Brittany와는 아무 문제가 없다. Jumong이 미국인이고 Rex도 미국인이다. 이런 상황에서는 공정함이 없을 테니 이 게임에 들어가지 않고, 정당하게 얻은 것을 도박판에 올리지도 않는다. 또 하나. 그가 스스로 수학 공식을 계산했다. 이 계산에서는 제멋대로 우리 12월 5일 DKP를 지우고, 자신의 12월 5일 DKP는 남겨 둔 채 이렇게 자기가 앞섰다고 주장한다. 그냥 기다려라. 코미디는 이제 막 시작됐다. :D",
+        talk13: "여기서 그는 Z6 구역 전에 적의 습격에 관해 우리 쪽에 메시지를 보냈다. 우리는 이게 무슨 엉터리냐, 오는 적을 왜 들이느냐, 어차피 싸울 건데 왜 가속과 자원과 병사를 태우느냐고 했다. 그런 생각이라면 우리가 물러날 수 있다고 분명히 말했고, 그는 그것을 승인했다. 물론 나중에 일이 그가 원하는 대로 가지 않자 빠져나가기가 시작됐다. :D",
+        talk14: "여기서 그는 어떤 제도에도 합의하지 않았다고 설명한다. 우리가 합의한 내용, 그가 직접 쓴 사진을 보내자 이번에는 우리 모두가 합의했느냐고 묻는다. :D 이 시간이 되면 남은 대안이 많지 않아서 나는 웃기 시작한다. :D 그리고 묻는다. 「읽었고, 이해했고, 승인한다. 유일한 리더는 너다. 네가 말하는 대로 된다, Rex」라고 써야 하느냐고.",
+        talk15: "이제 완전히 화가 났다. 그는 DKP 합의가 없었다고 계속 주장하고, 나는 말한다. DKP 합의가 없었다면 왜 Aqua에게 메시지를 보내 DKP 때문에 걱정된다고 하느냐. 없는 합의에 대해 왜 쓰느냐. 이제 모순된 말은 그만해라.",
+        talk16: "여기서 그는 Z6 구역에서 계획을 실행하지 못한 것이 자기 진영의 왕국 때문이라고 말한다. 이 일에 사과도 했었다. 상황을 받아들이고 있으며 이의를 제기하지 못한다.",
+        talk17: "그래, 이제 코미디가 시작된다. 여기서는 내가 인정하지 않는 그의 계산으로, 궁금해서 계산해 봤다. 결과가 누구 쪽으로 나왔는지 맞춰 봐라. 내 DKP 1.7B가 지워졌는데도 역시 우리 쪽으로 나왔다. 하하하하",
+        talk18: "그리고 그는 곧 자신이 잘못 계산해서 졌다는 것을 알아차리고, 곧바로 새 공식을 찾아 다시 계산했다. 이번에는 12월 5일 우리 DKP는 지우고 자기 DKP는 지우지 않는다. 12월 5일 DKP를 계산하지 않을 거라면 왜 자기 DKP는 계산에 넣는가. 여기에 악의가 있고, 여기에 잔꾀가 있다. 그렇게 계산해서 자신을 앞으로 보낸다. 다시 말한다. DKP를 지우는 것은 애초에 받아들이지 않는다. 며칠 전에 그에게 말했었다. 그런 생각이라면 우리는 빠지겠다고. 우리는 명예로 싸우고, 명예로 이어 가며, 아무도 배신하지 않고, 누구의 보상에도 눈을 두지 않는다고.",
+        talk19: "이제 일이 끊긴 최종 지점에 왔다. 이번에는 모든 것이 드러나 있다. 그는 .40으로 졌다고 말하고, 그래도 받아들이지 않겠다고 한다. 잊지 마라. 이것은 그 자신의 계산이고, 여기서도 진다. 그리고는 기다려, 새 공식을 찾고 있다고 한다. 하하하",
+        talk20: "새로운 공식과 전혀 다른 계산으로 다시 와서 자신을 앞에 내세웠다. 이제는 비웃고 웃을 뿐이다. 더 할 필요가 없다. 아래에서는 대화 처음에 받아들이지 않았던 Aqua의 제안을 언급한다. 이제 신경 쓰지 않는다. 웃고 넘길 뿐이다. 그리고 그에게 말한다. 무슨 일이 있어도 너는 받아들이지 않을 것이다. 네 계산에서도 우리가 앞인데 너는 인정하지 않는다고. 이 지점에서 일은 이미 완전히 끝났다.",
+        talk21: "또 새로운 것을 들고 왔다. 이제 완전히 농담이다. 더 말할 것이 없기 때문이다. 하하하하",
+        talk22: "이 그림이 대화의 끝에 어울린다고 생각한다. :D",
+        empty: "이 분류에는 아직 아무것도 없습니다.",
+        close1: "하루의 끝에서 우리가 말하고 싶은 것은 이것이다. 구역 계획은 전부 그가 직접 골랐다. Z6 계획도 전부 그가 직접 만들었다. RokStats와 그 나머지도 전부 그가 직접 받아들였다. 결국 일이 그가 원한 대로 되지 않자 그는 자신의 결정을 계속 버렸고, 우리 보기에는 이것이 잘못된 행동이다. 우리가 무슨 뜻인지 이해했을 것이다. KVK 기여로 말하자면 DKP 1위다. 지역 기여로 말하자면 DKP 순위 1위인 진영을 막았고, 이를 위해 있는 힘을 다해 싸웠다. 적을 가두어 Z6 구역에 들어가지 못하게 했고, KVK를 9 대 6 상황으로 만들었으며, 그 때문에 적은 더 버티려 하지 않았다. 9 대 6은 거의 불가능한 상황이기 때문이다. 사망, 처치, 치유, KP, 모든 통계에서 우리가 앞선다. 그러나 우리의 권리를 빼앗으려는 이들이 있다. 일은 전적으로 이것이다.",
+        reading: "이미지를 읽는 중…",
+        translating: "번역 중…",
+        unread: "이 이미지의 글을 읽지 못했습니다.",
+        missing: "이 이미지를 불러오지 못했습니다.",
+        Homepage: "홈",
+        "Before KVK": "KVK 이전",
+        Conversations: "대화",
+        Aftermath: "이후"
+      },
+      id: {
+        language: "Bahasa",
+        ranking: "Peringkat DKP KVK menurut data RokStats dan ProKingdoms adalah sebagai berikut.",
+        shots: "Klik gambar untuk memperbesarnya. Tulisan di dalam gambar bisa diterjemahkan kapan saja.",
+        inImage: "Terjemahkan tulisan di gambar ini",
+        imageText: "Tulisan di gambar",
+        close: "Tutup",
+        pre1: "Perencanaan zona sepenuhnya dilakukan oleh Rex, pemimpin kamp Auvergne.",
+        pre2: "Kami menentang pertandingan ini dan tidak menginginkannya.",
+        pre3: "Kemudian kami menyatakannya secara terbuka: kalian memilih opsi dengan konflik paling sedikit. Itu pilihan kalian.",
+        pre4: "Kami menerimanya.",
+        talk1: "Ia masuk ke percakapan dengan mengatakan kami punya keuntungan karena peta yang mereka gambar sendiri, peta yang kami tentang. Kamp yang ia klaim punya keuntungan itu menjadi peringkat pertama DKP. Bagian ini sendiri sudah tragikomik.",
+        talk2: "Di sini tertulis dengan jelas bahwa tidak ada kesepakatan DKP yang dibuat. Sisi lucunya baru pelan-pelan datang. Tunggulah.",
+        talk3: "Dan di sini, seperti yang terlihat, mereka lagi-lagi menerima urusan RokStats sebelum KVK.",
+        talk4: "Kemudian poin pembunuhan dibahas bersama Aqua, dan Rex berkata mari pakai RokStats.",
+        talk5: "Dan dia menerima ini juga.",
+        talk6: "Kemudian ia lagi-lagi mengklaim bahwa kami punya keuntungan karena peta yang kami tentang dan tidak terima, peta yang ia sendiri setujui dan terima.",
+        talk7: "Kemudian ia berkata tidak ada kesepakatan soal RokStats, persis yang kalian lihat di atas. :D",
+        talk8: "Di sini saya bilang kepadanya bahwa saya peringkat pertama di situs mana pun yang ia lihat, dan bahwa meminta bintang itu memalukan dan tidak pantas.",
+        talk9: "Di sini ia berkata selisih DKP-nya kecil. Jadi itu keberatannya. Seumur hidup saya belum pernah melihat yang seperti ini. Saya rasa saya juga bisa berkata, \"Kalian membunuh sangat sedikit pasukan, saya tidak menerima DKP kalian.\" :D",
+        talk10: "Mereka sendiri menggambar rencana untuk zona 6 dan mengirimkannya kepada kami, dan seperti biasa kami menyetujuinya.",
+        talk11: "Kemudian sekutu kami tidak berpegang pada rencana dan menghalangi kemajuan kami. Mereka masuk sendiri ke zona 5, memfarm DKP, dan kami tidak mengatakan apa-apa.",
+        talk12: "Di sini ia mencoba menjebak saya dan menunggu saya setuju agar orang lain yang memberikan bintangnya, tapi saya tidak akan masuk perangkap ini. :D Kami tidak punya masalah apa pun dengan Brittany. Jumong orang Amerika dan Rex orang Amerika, jadi dalam keadaan ini tidak akan ada keadilan. Saya tidak ikut permainan ini dan tidak menaruh sesuatu yang saya menangkan dengan hak di meja judi. Hal lain: ia menghitung rumus matematikanya sendiri. Dalam perhitungan itu ia sesuka hati menghapus DKP kami tanggal 5 Desember, sementara DKP-nya sendiri tanggal 5 Desember tetap ada, dan dengan cara itu ia mengklaim ia unggul. Tetaplah menunggu. Film komedinya baru saja dimulai. :D",
+        talk13: "Di sini ia mengirim pesan ke pihak kami tentang serbuan musuh sebelum zona 6. Kami berkata, omong kosong apa ini: mengapa saya harus memasukkan musuh yang datang, dan mengapa saya harus membakar kecepatan, sumber daya, dan pasukan jika saya memang akan bertempur. Kami berkata terus terang bahwa jika mereka berpikir begitu, kami bisa mundur, dan ia menyetujuinya. Tentu saja, setelah keadaan tidak berjalan seperti yang ia inginkan, pengelakan pun mulai. :D",
+        talk14: "Di sini ia menjelaskan bahwa kami tidak bersepakat pada sistem apa pun. Saya kirimkan tangkapan layar yang ia tulis sendiri tentang apa yang kami sepakati, dan kali ini ia bertanya apakah kita semua setuju. :D Saat itu saya mulai tertawa, karena pada jam segini tidak banyak alternatif yang tersisa. :D Dan saya bertanya: haruskah saya menulis, \"Saya sudah baca, paham, dan setujui, kamu satu-satunya pemimpin, apa yang kamu katakan itu yang berlaku, Rex\"?",
+        talk15: "Sekarang saya benar-benar marah. Ia terus mengklaim tidak ada kesepakatan DKP, dan saya berkata: jika tidak ada kesepakatan DKP, mengapa kamu mengirim pesan ke Aqua dan mengatakan kamu khawatir karena DKP? Mengapa kamu menulis tentang kesepakatan yang tidak ada? Berhenti bersikap bertentangan.",
+        talk16: "Di sini ia mengatakan bahwa tidak dijalankannya rencana di zona Z6 berasal dari kerajaan di kampnya sendiri. Ia juga sudah meminta maaf untuk ini. Ia menerima keadaan ini dan tidak bisa membantah.",
+        talk17: "Ya, dan sekarang komedinya dimulai. Di sini saya menghitung dengan hitungannya sendiri, yang tidak saya terima, hanya karena penasaran. Dan tebak, hasilnya jatuh ke pihak siapa. Meskipun 1,7B DKP saya dihapus, hasilnya tetap berpihak pada kami. Hahahaha",
+        talk18: "Dan dia segera menyadari bahwa dia salah menghitung dan kalah, lalu segera menemukan rumus baru dan menghitung lagi. Kali ini dia menghapus DKP kami tanggal 5 Desember dan tidak menghapus DKP-nya sendiri. Jika DKP 5 Desember tidak akan dihitung, mengapa dia memasukkan DKP-nya sendiri ke dalam perhitungan? Di sinilah niat buruknya, dan di sinilah kelicikannya. Dengan menghitung seperti itu dia menempatkan dirinya di depan. Dan saya ulangi: saya memang tidak menerima penghapusan DKP. Beberapa hari sebelumnya kami sudah berkata kepadanya: kalau kamu berpikir begitu, kami mundur. Kami bertempur dengan kehormatan, kami lanjut dengan kehormatan, kami tidak mengkhianati siapa pun, dan kami tidak mengincar hadiah siapa pun.",
+        talk19: "Dan sekarang kita sampai pada titik putus, titik akhir. Kali ini semuanya terbuka. Ia bilang ia kalah sebesar .40 dan tetap tidak akan menerimanya. Ingat: ini perhitungan matematikanya sendiri, dan di sini pun ia kalah. Lalu ia berkata: tunggu, saya sedang mencari rumus baru. Hahaha",
+        talk20: "Dia datang lagi dengan rumus baru dan perhitungan yang sama sekali berbeda, dan dia menempatkan dirinya di depan. Sekarang saya hanya mengejek dan tertawa, karena tidak perlu lagi. Di bawah dia menyebut usulan Aqua yang tidak dia terima di awal percakapan. Saya sudah tidak peduli. Saya hanya tertawa dan melewatinya. Dan saya katakan kepadanya: apa pun yang terjadi, kamu tidak akan menerimanya. Bahkan dalam perhitunganmu sendiri kami yang di depan, dan kamu tetap tidak menerimanya. Pada titik ini semuanya sudah benar-benar selesai.",
+        talk21: "Dia datang lagi dengan sesuatu yang baru. Sekarang saya sepenuhnya bercanda, karena tidak ada lagi yang perlu dibicarakan. Hahahaha",
+        talk22: "Menurut saya gambar ini yang pas di akhir percakapan. :D",
+        empty: "Belum ada apa pun dalam kategori ini.",
+        close1: "Di akhir hari, inilah yang ingin kami katakan. Rencana zona sepenuhnya dia sendiri yang memilih. Rencana Z6 sepenuhnya dia sendiri yang membuat. RokStats dan yang lainnya sepenuhnya dia sendiri yang menerima. Pada akhirnya, karena keadaan tidak berjalan seperti yang dia inginkan, dia terus meninggalkan keputusannya sendiri, dan menurut kami ini adalah tindakan yang salah. Kalian mengerti apa yang kami maksud. Soal kontribusi KVK kami, kami peringkat 1 di DKP. Soal kontribusi kami di zona, kami menghentikan kamp yang peringkat 1 di urutan DKP, dan untuk itu kami berjuang sekuat tenaga. Dengan mengunci musuh, kami mencegah mereka masuk ke zona Z6, kami mengubah KVK menjadi situasi 9 lawan 6, dan karena itu musuh tidak ingin bertahan lebih lama, sebab 9 lawan 6 adalah situasi yang nyaris mustahil. Dalam kematian, pembunuhan, penyembuhan, dan KP, kami unggul di setiap statistik. Tetapi ada orang yang ingin merampas hak kami. Perkaranya memang hanya ini.",
+        reading: "Membaca gambar…",
+        translating: "Menerjemahkan…",
+        unread: "Teks pada gambar ini tidak dapat dibaca.",
+        missing: "Gambar ini tidak dapat dimuat.",
+        Homepage: "Beranda",
+        "Before KVK": "Sebelum KVK",
+        Conversations: "Percakapan",
+        Aftermath: "Sesudahnya"
+      },
+      vi: {
+        language: "Ngôn ngữ",
+        ranking: "Bảng xếp hạng DKP KVK theo dữ liệu RokStats và ProKingdoms như sau.",
+        shots: "Bấm vào ảnh để phóng to. Bạn có thể dịch chữ trong ảnh bất cứ lúc nào.",
+        inImage: "Dịch chữ trong ảnh này",
+        imageText: "Chữ trong ảnh",
+        close: "Đóng",
+        pre1: "Việc hoạch định khu vực hoàn toàn do Rex, thủ lĩnh trại Auvergne, thực hiện.",
+        pre2: "Chúng tôi phản đối cặp đấu này và không muốn nó.",
+        pre3: "Sau đó chúng tôi nói thẳng: các bạn đã chọn phương án ít xung đột nhất. Đó là lựa chọn của các bạn.",
+        pre4: "Chúng tôi đã chấp nhận.",
+        talk1: "Anh ấy vào cuộc nói chuyện bằng cách nói rằng chúng tôi có lợi thế vì bản đồ do chính họ vẽ, bản đồ mà chúng tôi đã phản đối. Trại mà anh ấy cho là có lợi thế đó đã đứng nhất DKP. Riêng chuyện này đã vừa bi vừa hài.",
+        talk2: "Ở đây anh ấy viết rõ là không hề có thỏa thuận DKP nào. Những chỗ buồn cười đang đến dần. Hãy chờ.",
+        talk3: "Và ở đây, như sẽ thấy, trước KVK họ lại chấp nhận chuyện RokStats.",
+        talk4: "Sau đó họ bàn với Aqua về điểm hạ gục, và Rex nói hãy dùng RokStats.",
+        talk5: "Và anh ấy cũng chấp nhận điều này.",
+        talk6: "Sau đó anh ấy lại cho rằng chúng tôi có lợi thế vì bản đồ mà chúng tôi đã phản đối và không chấp nhận, bản đồ mà chính anh ấy đã duyệt và chấp nhận.",
+        talk7: "Sau đó anh ấy nói không có thỏa thuận về RokStats, đúng thứ các bạn đã thấy ở trên. :D",
+        talk8: "Ở đây tôi nói với anh ấy rằng dù xem trang nào tôi cũng đứng nhất, và việc đòi ngôi sao là đáng xấu hổ, tôi không thấy nó xứng đáng.",
+        talk9: "Ở đây anh ấy nói chênh lệch DKP là nhỏ. Hóa ra phản đối chỉ có thế. Đời tôi chưa thấy chuyện nào như vậy. Chắc tôi cũng có thể nói: \"Các bạn giết quá ít lính, tôi không công nhận DKP của các bạn.\" :D",
+        talk10: "Họ tự vẽ kế hoạch cho vùng Z6 rồi gửi cho chúng tôi, và như mọi khi chúng tôi đã duyệt.",
+        talk11: "Sau đó đồng minh không giữ đúng kế hoạch và chặn bước tiến của chúng tôi. Họ một mình vào vùng Z5 để cày DKP, và chúng tôi không nói một lời.",
+        talk12: "Ở đây anh ấy cố kéo tôi vào bẫy và chờ tôi đồng ý để người khác trao ngôi sao, nhưng tôi không mắc bẫy này. :D Chúng tôi không có vấn đề gì với Brittany. Jumong là người Mỹ và Rex là người Mỹ, nên trong tình huống này sẽ không có công bằng. Tôi không vào ván này và không đặt thứ tôi thắng bằng quyền của mình lên bàn cược. Một chuyện nữa: anh ấy tự tính một công thức toán. Trong phép tính đó anh ấy tùy ý xóa DKP ngày 5 tháng 12 của chúng tôi, DKP ngày 5 tháng 12 của anh ấy vẫn còn, và cứ thế anh ấy cho rằng mình đã vượt lên. Cứ chờ xem. Bộ phim hài mới chỉ bắt đầu. :D",
+        talk13: "Ở đây anh ấy nhắn cho phía chúng tôi về việc kẻ địch tập kích trước vùng Z6. Chúng tôi nói: vô lý gì thế này, sao tôi phải cho kẻ địch đang tới vào trong, nếu tôi sẽ đánh thì sao phải đốt tốc độ, tài nguyên và lính. Chúng tôi nói thẳng nếu họ nghĩ vậy thì chúng tôi có thể rút, và anh ấy đã đồng ý. Tất nhiên sau đó khi mọi việc không đi theo ý anh ấy, sự né tránh bắt đầu. :D",
+        talk14: "Ở đây anh ấy giải thích rằng chúng tôi không thỏa thuận trên bất kỳ hệ thống nào. Tôi gửi cho anh ấy ảnh chụp chính anh ấy đã viết về điều chúng tôi đã thống nhất, và lần này anh ấy hỏi tất cả chúng ta có đồng ý không. :D Lúc đó tôi bắt đầu cười, vì đến giờ này không còn nhiều lựa chọn. :D Và tôi hỏi: tôi có phải viết \"Tôi đã đọc, đã hiểu, đã duyệt, người lãnh đạo duy nhất là anh, anh nói gì thì là vậy, Rex\" không?",
+        talk15: "Lúc này tôi đã hoàn toàn nổi giận. Anh ấy cứ khăng khăng không có thỏa thuận DKP, và tôi nói: nếu không có thỏa thuận DKP, sao anh nhắn cho Aqua và nói mình lo vì DKP? Sao anh viết về một thỏa thuận không tồn tại? Thôi đừng mâu thuẫn nữa.",
+        talk16: "Ở đây anh ấy nói rằng việc không thực hiện kế hoạch ở vùng Z6 là do vương quốc trong chính phe của anh ấy. Anh ấy cũng đã xin lỗi vì chuyện này. Anh ấy chấp nhận tình hình và không thể phản đối.",
+        talk17: "Đúng, và bây giờ phần hài bắt đầu. Ở đây tôi tính theo cách tính của anh ấy, cách mà tôi không chấp nhận, chỉ vì tò mò. Và đoán xem kết quả nghiêng về ai. Dù 1,7B DKP của tôi bị xóa, kết quả vẫn nghiêng về chúng tôi. Hahaha",
+        talk18: "Và anh ấy lập tức nhận ra mình tính sai và thua, nên lập tức tìm một công thức mới rồi tính lại. Lần này anh ấy xóa DKP ngày 5 tháng 12 của chúng tôi mà không xóa DKP của chính mình. Nếu DKP ngày 5 tháng 12 không được tính, tại sao anh ấy lại đưa DKP của mình vào phép tính? Đây chính là chỗ có ác ý, và đây chính là chỗ có mánh khóe. Tính theo cách đó, anh ấy đẩy mình lên trước. Và tôi nhắc lại: tôi vốn không chấp nhận việc xóa DKP. Vài ngày trước chúng tôi đã nói với anh ấy: nếu anh nghĩ vậy thì chúng tôi rút. Chúng tôi chiến đấu bằng danh dự, tiếp tục bằng danh dự, không phản bội ai, và không nhìn vào phần thưởng của ai.",
+        talk19: "Và bây giờ chúng ta đã tới điểm đứt, điểm cuối. Lần này mọi thứ đều phơi bày. Anh ấy nói mình thua .40 và vẫn sẽ không chấp nhận. Hãy nhớ: đây là phép tính của chính anh ấy, và ở đây anh ấy cũng thua. Rồi anh ấy nói: chờ đã, tôi đang tìm công thức mới. Haha",
+        talk20: "Anh ấy quay lại với một công thức mới và một phép tính hoàn toàn khác, và đã đẩy mình lên trước. Bây giờ tôi chỉ chế giễu và cười, vì không cần nữa. Phía dưới anh ấy nhắc tới đề xuất của Aqua mà anh ấy không chấp nhận lúc đầu cuộc nói chuyện. Tôi không còn quan tâm. Tôi chỉ cười rồi bỏ qua. Và tôi nói với anh ấy: dù thế nào anh cũng sẽ không chấp nhận. Ngay trong phép tính của chính anh chúng tôi vẫn đứng trước, mà anh không chịu nhận. Đến đây thì chuyện đã hoàn toàn kết thúc.",
+        talk21: "Anh ấy lại đến với một thứ mới. Bây giờ tôi đùa hoàn toàn, vì không còn gì để nói. Hahaha",
+        talk22: "Tôi nghĩ bức ảnh này hợp với phần cuối cuộc nói chuyện. :D",
+        empty: "Mục này chưa có gì.",
+        close1: "Cuối ngày, đây là điều chúng tôi muốn nói. Kế hoạch vùng hoàn toàn do anh ấy tự chọn. Kế hoạch Z6 hoàn toàn do anh ấy tự làm. RokStats và những thứ còn lại hoàn toàn do anh ấy tự chấp nhận. Đến cuối, vì mọi việc không diễn ra như anh ấy muốn, anh ấy liên tục bỏ các quyết định của mình, và theo chúng tôi đó là một cách hành xử sai. Các bạn đã hiểu ý chúng tôi. Về đóng góp KVK của chúng tôi, chúng tôi đứng thứ 1 về DKP. Về đóng góp theo vùng, chúng tôi đã chặn phe đứng thứ 1 trên bảng DKP, và vì việc đó chúng tôi đã chiến đấu hết sức. Bằng cách khóa kẻ địch, chúng tôi ngăn họ vào vùng Z6, đưa KVK thành thế 9 chống 6, và nhờ đó kẻ địch không muốn kháng cự thêm, vì 9 chống 6 là một tình thế gần như không thể. Ở tử vong, tiêu diệt, hồi phục và KP, chúng tôi dẫn đầu ở mọi thống kê. Nhưng có những kẻ muốn cướp quyền của chúng tôi. Sự việc hoàn toàn là vậy.",
+        reading: "Đang đọc ảnh…",
+        translating: "Đang dịch…",
+        unread: "Không đọc được chữ trong ảnh này.",
+        missing: "Không tải được ảnh này.",
+        Homepage: "Trang chủ",
+        "Before KVK": "Trước KVK",
+        Conversations: "Hội thoại",
+        Aftermath: "Sau đó"
+      }
+    };
+
+    function t(key) {
+      const pack = copy[lang] || copy.en;
+      return pack[key] || copy.en[key] || key;
+    }
+
+    function applyLocale() {
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+      document.documentElement.dir = lang === "ar" || lang === "fa" ? "rtl" : "ltr";
+      document.getElementById("lang-label").textContent = t("language");
+    }
+
+    const cats = document.getElementById("cats");
+    const stage = document.getElementById("stage");
+    const title = document.getElementById("cat-title");
+    const lead = document.getElementById("lead");
+    const langSelect = document.getElementById("lang");
+    const english = new Map();
+    const translated = new Map();
+    let worker = null;
+    let statusNode = null;
+    let current = 0;
+    let lightJob = 0;
+    let lightSrc = "";
+    let lightAsked = false;
+
+    let lang = localStorage.getItem("c13379-lang") || "en";
+    if (!languages.some((item) => item[0] === lang)) lang = "en";
+
+    languages.forEach((item) => {
+      const option = document.createElement("option");
+      option.value = item[0];
+      option.textContent = item[1];
+      if (item[0] === lang) option.selected = true;
+      langSelect.append(option);
+    });
+
+    function apiLang(code) {
+      const row = languages.find((item) => item[0] === code);
+      return (row && row[2]) || code;
+    }
+
+    function slug(text) {
+      return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    }
+
+    function paintNav() {
+      cats.replaceChildren();
+      catalog.forEach((category, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.index = String(index);
+        if (index === current) button.setAttribute("aria-current", "true");
+        const name = document.createElement("span");
+        name.textContent = t(category.title);
+        button.append(name);
+        if (!category.home && (category.images.length || !category.steps)) {
+          const count = document.createElement("span");
+          count.className = "count";
+          count.textContent = String(category.images.length);
+          button.append(count);
+        }
+        button.addEventListener("click", () => openCategory(index));
+        cats.append(button);
+      });
+    }
+
+    function openCategory(index) {
+      current = index;
+      history.replaceState(null, "", "#" + slug(catalog[index].title));
+      applyLocale();
+      paintNav();
+      paintStage();
+    }
+
+    function paintHome() {
+      const shots = document.createElement("div");
+      shots.className = "home-shots";
+      homeShots.forEach((shot) => {
+        const figure = document.createElement("figure");
+        const caption = document.createElement("figcaption");
+        caption.textContent = shot.label;
+        figure.append(caption, paintFrame(shot.src, shot.label + " KVK DKP ranking"));
+        shots.append(figure);
+      });
+      stage.append(shots);
+      const list = document.createElement("div");
+      list.className = "home-list";
+      catalog.forEach((category, index) => {
+        if (category.home) return;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.append(t(category.title));
+        if (category.images.length || !category.steps) {
+          const count = document.createElement("span");
+          count.textContent = String(category.images.length);
+          button.append(count);
+        }
+        button.addEventListener("click", () => openCategory(index));
+        list.append(button);
+      });
+      stage.append(list);
+    }
+
+    function paintFrame(src, label) {
+      const frame = document.createElement("button");
+      frame.type = "button";
+      frame.className = "frame";
+      frame.setAttribute("aria-label", t("inImage"));
+      const image = document.createElement("img");
+      image.src = src;
+      image.alt = label;
+      frame.append(image);
+      frame.addEventListener("click", () => openLightbox(image));
+      return frame;
+    }
+
+    function paintSteps(category) {
+      const list = document.createElement("ol");
+      list.className = "steps";
+      category.steps.forEach((step, index) => {
+        const item = document.createElement("li");
+        const mark = document.createElement("span");
+        mark.className = "mark";
+        mark.textContent = String(index + 1).padStart(2, "0");
+        const body = document.createElement("div");
+        const text = document.createElement("p");
+        text.className = "talk";
+        text.textContent = t(step.text);
+        body.append(text);
+        step.images.forEach((src, imageIndex) => {
+          body.append(paintFrame(src, category.title + " " + (index + 1) + "." + (imageIndex + 1)));
+        });
+        item.append(mark, body);
+        list.append(item);
+      });
+      stage.append(list);
+    }
+
+    function paintStage() {
+      const category = catalog[current];
+      title.textContent = t(category.title);
+      const pictorial = category.home || (category.images && category.images.length);
+      lead.hidden = !pictorial;
+      if (category.home) lead.textContent = t("ranking");
+      else if (pictorial) lead.textContent = t("shots");
+      stage.replaceChildren();
+      if (category.home) {
+        paintHome();
+        return;
+      }
+      if (category.steps) {
+        paintSteps(category);
+        return;
+      }
+      if (!category.images.length) {
+        const note = document.createElement("p");
+        note.className = "empty";
+        note.textContent = t("empty");
+        stage.append(note);
+        return;
+      }
+      category.images.forEach((src, index) => {
+        const article = document.createElement("article");
+        article.className = "shot";
+        const number = document.createElement("p");
+        number.className = "no";
+        number.textContent = String(index + 1).padStart(2, "0");
+        article.append(number, paintFrame(src, category.title + " " + String(index + 1).padStart(2, "0")));
+        stage.append(article);
+      });
+    }
+
+    const light = document.getElementById("lightbox");
+    const lightImg = document.getElementById("lightbox-img");
+    const lightText = document.getElementById("lightbox-text");
+    const lightGo = document.getElementById("lightbox-go");
+    const lightClose = document.getElementById("lightbox-close");
+    const lightHeading = document.getElementById("lightbox-heading");
+
+    function lightLabels() {
+      lightClose.textContent = t("close");
+      lightHeading.textContent = t("imageText");
+      lightGo.textContent = t("inImage");
+    }
+
+    function openLightbox(image) {
+      lightSrc = image.getAttribute("src") || "";
+      lightImg.src = lightSrc;
+      lightImg.alt = image.alt || "";
+      lightAsked = false;
+      lightJob++;
+      lightText.hidden = true;
+      lightText.textContent = "";
+      lightGo.disabled = false;
+      lightLabels();
+      light.hidden = false;
+      document.body.style.overflow = "hidden";
+      lightGo.focus();
+    }
+
+    function closeLightbox() {
+      if (light.hidden) return;
+      light.hidden = true;
+      lightJob++;
+      document.body.style.overflow = "";
+      if (statusNode === lightText) statusNode = null;
+    }
+
+    async function showImageText() {
+      const token = ++lightJob;
+      const src = lightSrc;
+      lightAsked = true;
+      lightGo.disabled = true;
+      lightText.hidden = false;
+      try {
+        if (!english.has(src)) {
+          statusNode = lightText;
+          lightText.textContent = t("reading");
+          if (!lightImg.complete || !lightImg.naturalWidth) await lightImg.decode().catch(() => {});
+          if (token !== lightJob || src !== lightSrc) return;
+          if (!lightImg.naturalWidth) {
+            lightText.textContent = t("missing");
+            return;
+          }
+          const read = await readImage(lightImg);
+          english.set(src, read);
+          if (token !== lightJob || src !== lightSrc) return;
+        }
+        const source = english.get(src);
+        if (lang === "en") {
+          lightText.textContent = source || t("unread");
+          return;
+        }
+        lightText.textContent = t("translating");
+        lightText.textContent = await inLanguage(source, lang);
+      } catch (_) {
+        if (token === lightJob) lightText.textContent = english.has(src) ? english.get(src) : t("unread");
+      } finally {
+        if (statusNode === lightText && token === lightJob) statusNode = null;
+        if (token === lightJob) lightGo.disabled = false;
+      }
+    }
+
+    async function refreshLightbox() {
+      lightLabels();
+      if (light.hidden || !lightAsked || !english.has(lightSrc)) return;
+      const token = ++lightJob;
+      const src = lightSrc;
+      const source = english.get(src);
+      lightText.hidden = false;
+      if (lang === "en") {
+        lightText.textContent = source || t("unread");
+        return;
+      }
+      lightGo.disabled = true;
+      lightText.textContent = t("translating");
+      try {
+        const value = await inLanguage(source, lang);
+        if (token === lightJob && src === lightSrc) lightText.textContent = value;
+      } catch (_) {
+        if (token === lightJob && src === lightSrc) lightText.textContent = source;
+      } finally {
+        if (token === lightJob) lightGo.disabled = false;
+      }
+    }
+
+    lightGo.addEventListener("click", () => { showImageText(); });
+    lightClose.addEventListener("click", closeLightbox);
+    light.addEventListener("click", (event) => {
+      if (event.target === light || event.target.classList.contains("lightbox-view")) closeLightbox();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeLightbox();
+    });
+
+    async function inLanguage(text, target) {
+      const clean = (text || "").trim();
+      if (!clean) return t("unread");
+      if (target === "en") return clean;
+      const key = target + "\n" + clean;
+      if (translated.has(key)) return translated.get(key);
+      const parts = chunks(clean, 380);
+      const out = [];
+      for (let i = 0; i < parts.length; i++) {
+        out.push(await translateChunk(parts[i], target));
+        if (i < parts.length - 1) await new Promise((resolve) => setTimeout(resolve, 120));
+      }
+      const value = out.join("");
+      translated.set(key, value);
+      return value;
+    }
+
+    function chunks(text, max) {
+      const parts = [];
+      let start = 0;
+      while (start < text.length) {
+        if (text.length - start <= max) {
+          parts.push(text.slice(start));
+          break;
+        }
+        let end = start + max;
+        const slice = text.slice(start, end);
+        const cut = Math.max(slice.lastIndexOf("\n"), slice.lastIndexOf(". "), slice.lastIndexOf(" "));
+        if (cut > 40) end = start + cut + 1;
+        parts.push(text.slice(start, end));
+        start = end;
+      }
+      return parts;
+    }
+
+    function bad(text) {
+      return !text || /MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID LANGUAGE PAIR/i.test(text);
+    }
+
+    async function translateChunk(text, target) {
+      const tl = encodeURIComponent(apiLang(target));
+      try {
+        const url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl="
+          + tl + "&dt=t&q=" + encodeURIComponent(text);
+        const response = await fetch(url);
+        if (response.ok) {
+          const data = await response.json();
+          const value = (data[0] || []).map((row) => (row && row[0]) || "").join("");
+          if (value.trim() && !bad(value)) return value;
+        }
+      } catch (_) {}
+      const response = await fetch("https://api.mymemory.translated.net/get", {
+        method: "POST",
+        body: new URLSearchParams({ q: text, langpair: "en|" + apiLang(target) })
+      });
+      if (!response.ok) throw new Error("translate");
+      const data = await response.json();
+      const value = data && data.responseData && data.responseData.translatedText;
+      if (!value || bad(value)) throw new Error("translate");
+      return value;
+    }
+
+    async function readableSource(img) {
+      const src = img.getAttribute("src") || "";
+      const packed = window.IMAGE_BYTES && window.IMAGE_BYTES[src];
+      if (packed) {
+        const blob = await (await fetch(packed)).blob();
+        return await createImageBitmap(blob);
+      }
+      try {
+        const response = await fetch(src);
+        if (response.ok) return await createImageBitmap(await response.blob());
+      } catch (_) {}
+      return img;
+    }
+
+    function prepare(img) {
+      let width = img.naturalWidth || img.width;
+      let height = img.naturalHeight || img.height;
+      if (width < 1400) { width *= 2; height *= 2; }
+      if (width > 2400) { height = Math.round(height * (2400 / width)); width = 2400; }
+      width = Math.round(width);
+      height = Math.round(height);
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, width, height);
+      const frame = ctx.getImageData(0, 0, width, height);
+      const px = frame.data;
+      let total = 0;
+      let samples = 0;
+      for (let i = 0; i < px.length; i += 16) {
+        total += px[i] * 0.2126 + px[i + 1] * 0.7152 + px[i + 2] * 0.0722;
+        samples++;
+      }
+      const invert = total / Math.max(samples, 1) < 120;
+      for (let i = 0; i < px.length; i += 4) {
+        let y = px[i] * 0.2126 + px[i + 1] * 0.7152 + px[i + 2] * 0.0722;
+        if (invert) y = 255 - y;
+        y = (y - 128) * 1.35 + 128;
+        y = y < 0 ? 0 : y > 255 ? 255 : y;
+        px[i] = px[i + 1] = px[i + 2] = y;
+      }
+      ctx.putImageData(frame, 0, 0);
+      return canvas;
+    }
+
+    function tidy(text) {
+      return String(text || "").replace(/\r/g, "").split("\n")
+        .map((line) => line.replace(/[ \t]+$/g, "").replace(/[ \t]{2,}/g, " "))
+        .join("\n").replace(/\n{3,}/g, "\n\n").trim();
+    }
+
+    async function readImage(img) {
+      if (typeof Tesseract === "undefined") throw new Error("ocr");
+      if (!worker) {
+        worker = await Tesseract.createWorker("eng", 1, {
+          logger(message) {
+            if (!statusNode) return;
+            statusNode.textContent = message.status === "recognizing text"
+              ? t("reading") + " " + Math.round((message.progress || 0) * 100) + "%"
+              : t("reading");
+          }
+        });
+      }
+      const source = await readableSource(img);
+      const canvas = prepare(source);
+      if (source.close) source.close();
+      let text = tidy((await worker.recognize(canvas)).data.text || "");
+      if (text.length < 24) {
+        await worker.setParameters({ tessedit_pageseg_mode: "11" });
+        const loose = tidy((await worker.recognize(canvas)).data.text || "");
+        if (loose.length > text.length) text = loose;
+        await worker.setParameters({ tessedit_pageseg_mode: "6" });
+      }
+      return text;
+    }
+
+    langSelect.addEventListener("change", () => {
+      lang = langSelect.value;
+      localStorage.setItem("c13379-lang", lang);
+      openCategory(current);
+      refreshLightbox();
+    });
+
+    const fromHash = catalog.findIndex((category) => slug(category.title) === location.hash.slice(1));
+    openCategory(fromHash >= 0 ? fromHash : 0);
+  </script>
+</body>
+</html>
